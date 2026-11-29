@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getCatalogImageUrl, getCatalogProducts } from "../services/api.js";
 
-const pageLimit = 12;
+const pageLimit = 9;
 
 const formatPrice = (price) => {
   const amount = Number(price);
@@ -113,7 +113,7 @@ export default function ShopPage() {
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
-      <section className="rounded-[2rem] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8 lg:p-10">
+      <section>
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="text-sm font-bold tracking-[0.16em] text-[var(--accent)]">

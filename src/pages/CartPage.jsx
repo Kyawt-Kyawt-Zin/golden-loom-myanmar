@@ -1,3 +1,4 @@
+import { useConfirm } from "../components/ConfirmDialog.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Minus, PackageOpen, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -42,6 +43,7 @@ const isUnavailable = (item) => {
 };
 
 export default function CartPage({ session, onCartChanged }) {
+  const confirm = useConfirm();
   const [cartData, setCartData] = useState(emptyCartData);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -126,7 +128,7 @@ export default function CartPage({ session, onCartChanged }) {
   };
 
   const handleRemoveItem = async (item) => {
-    const confirmed = window.confirm(
+    const confirmed = await confirm(
       `Remove ${item.product_name} (${item.color} · ${item.size}) from your cart?`,
     );
 
@@ -155,7 +157,7 @@ export default function CartPage({ session, onCartChanged }) {
   };
 
   const handleClearCart = async () => {
-    const confirmed = window.confirm(
+    const confirmed = await confirm(
       "Clear every item from your shopping cart?",
     );
 
@@ -234,7 +236,7 @@ export default function CartPage({ session, onCartChanged }) {
           </h1>
 
           <p className="mt-3 text-[var(--text-muted)]">
-            Review your selected sweaters before checkout.
+            Items in your cart are not reserved. Complete checkout to avoid missing out.
           </p>
         </div>
 

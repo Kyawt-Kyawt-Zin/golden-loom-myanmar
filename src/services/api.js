@@ -314,6 +314,22 @@ export const submitPreorderCheckoutReceipt = async (token, draftId, { transactio
   });
 };
 
+export const getPendingInStockPaymentDraft = token => request("/orders/checkout/in-stock/draft", { headers: { Authorization: `Bearer ${token}` } });
+export const getInStockPaymentDraftStatus = (token, id) => request(`/orders/checkout/in-stock/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+export const prepareInStockPaymentDraft = (token, data) => request("/orders/checkout/in-stock/draft", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(data) });
+export const cancelInStockPaymentDraft = (token, id) => request(`/orders/checkout/in-stock/${id}/cancel`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ acknowledgedNoTransfer: true }) });
+export const submitInStockDraftReceipt = async (token, id, { transactionReference, paymentProof }) => {
+  const current = await getInStockPaymentDraftStatus(token, id);
+  if (current.status === "completed") return current;
+  const upload = await request(`/orders/checkout/in-stock/${id}/upload`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ contentType: paymentProof.type }) });
+  const form = new FormData();
+  for (const [name, value] of Object.entries(upload.fields)) form.append(name, value);
+  form.append("file", paymentProof);
+  const response = await fetch(upload.uploadUrl, { method: "POST", body: form });
+  if (!response.ok) throw new Error("Receipt upload failed. If you paid, contact the shop before trying again.");
+  return request(`/orders/checkout/in-stock/${id}/complete`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ transactionReference }) });
+};
+
 export const getMyOrders = async (token) => {
   return request("/orders/my", {
     headers: {

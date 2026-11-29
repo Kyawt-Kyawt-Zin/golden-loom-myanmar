@@ -11,6 +11,7 @@ import {
   cancelPreorderDraft,
   preparePreorderCheckout,
   submitPreorderCheckoutReceipt,
+  getPendingInStockPaymentDraft, getInStockPaymentDraftStatus, prepareInStockPaymentDraft, cancelInStockPaymentDraft, submitInStockDraftReceipt,
 } from "../services/api.js";
 import DepositProofUpload from "../components/DepositProofUpload.jsx";
 import { getCheckoutConfirmation } from "../helper/checkout-confirmation.js";
@@ -50,6 +51,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
     deliveryAddress: "",
     pickupTimeSlot: "",
     paymentMethod: "",
+    bankTransferTiming: "",
   });
 
   const [preorderDelivery, setPreorderDelivery] = useState({
@@ -64,6 +66,10 @@ export default function CheckoutPage({ session, onCartChanged }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutResult, setCheckoutResult] = useState(null);
   const [preorderDraft, setPreorderDraft] = useState(null);
+  const [stockDraft, setStockDraft] = useState(null);
+  const [stockSeconds, setStockSeconds] = useState(0);
+  const [stockHoldExpired, setStockHoldExpired] = useState(false);
+  const [stockReceiptSubmitted, setStockReceiptSubmitted] = useState(false);
   const [draftCancelError, setDraftCancelError] = useState("");
   const [draftCancelAcknowledged, setDraftCancelAcknowledged] = useState(false);
   const [draftCancelling, setDraftCancelling] = useState(false);
@@ -73,6 +79,13 @@ export default function CheckoutPage({ session, onCartChanged }) {
   const [isPreorderZonePickerOpen, setIsPreorderZonePickerOpen] =
     useState(true);
   const [isInStockZonePickerOpen, setIsInStockZonePickerOpen] = useState(true);
+
+  useEffect(() => {
+    if (!stockDraft) return undefined;
+    setStockSeconds(Number(stockDraft.seconds_remaining || 0));
+    const interval = window.setInterval(() => setStockSeconds((seconds) => Math.max(0, seconds - 1)), 1000);
+    return () => window.clearInterval(interval);
+  }, [stockDraft]);
 
   const loadCheckoutData = useCallback(async () => {
     if (!session) {
@@ -84,14 +97,32 @@ export default function CheckoutPage({ session, onCartChanged }) {
       setErrorMessage("");
       setIsLoading(true);
 
-      const [cart, zones, draft] = await Promise.all([
+      const [cart, zones, draft, stock] = await Promise.all([
         getMyCart(session.token),
         getDeliveryZones(),
         getPendingPreorderDraft(session.token),
+        getPendingInStockPaymentDraft(session.token),
       ]);
 
       setCartData(cart);
       setDeliveryZones(zones);
+      const stockKey = `in-stock-checkout-${session.user.id}`;
+      if (stock) {
+        localStorage.setItem(stockKey, stock.id);
+        setStockSeconds(Number(stock.seconds_remaining || 0));
+        setStockDraft(stock);
+        setBankAccounts(await getActiveBankAccounts());
+      } else {
+        const id = localStorage.getItem(stockKey);
+        if (id) {
+          try {
+            const status = await getInStockPaymentDraftStatus(session.token, id);
+            if (status.status === "completed") { setStockReceiptSubmitted(true); setCheckoutResult(status); localStorage.removeItem(stockKey); }
+            else if (status.status === "expired") setStockHoldExpired(true);
+            else if (status.status === "cancelled") localStorage.removeItem(stockKey);
+          } catch (error) { if (error.status === 404) localStorage.removeItem(stockKey); else throw error; }
+        }
+      }
       const draftStorageKey = `preorder-checkout-${session.user.id}`;
       if (draft) {
         localStorage.setItem(draftStorageKey, draft.id);
@@ -215,6 +246,11 @@ export default function CheckoutPage({ session, onCartChanged }) {
       return;
     }
 
+    if (hasInStockItems && inStockDelivery.paymentMethod === "bank_transfer" && !["now", "when_ready"].includes(inStockDelivery.bankTransferTiming)) {
+      setErrorMessage("Choose whether to pay now or when your order is ready.");
+      return;
+    }
+
     if (
       hasPreorderItems &&
       !isDeliveryComplete(preorderDelivery, "remainingPaymentMethod")
@@ -253,6 +289,14 @@ export default function CheckoutPage({ session, onCartChanged }) {
         };
       }
 
+      if (hasInStockItems && inStockDelivery.paymentMethod === "bank_transfer" && inStockDelivery.bankTransferTiming === "now") {
+        const draft = await prepareInStockPaymentDraft(session.token, checkoutData);
+        localStorage.setItem(`in-stock-checkout-${session.user.id}`, draft.id);
+        setStockSeconds(Number(draft.seconds_remaining || 0));
+        setStockDraft(draft);
+        setBankAccounts(await getActiveBankAccounts());
+        return;
+      }
       if (hasPreorderItems) {
         const draft = await preparePreorderCheckout(session.token, checkoutData);
         localStorage.setItem(`preorder-checkout-${session.user.id}`, draft.id);
@@ -338,6 +382,22 @@ export default function CheckoutPage({ session, onCartChanged }) {
     );
   }
 
+  if ((stockDraft || stockHoldExpired) && !checkoutResult) {
+    return <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6"><section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-9">
+      <p className="text-sm font-bold tracking-[0.12em] text-[var(--accent)]">IN-STOCK BANK TRANSFER</p>
+      <h1 className="mt-2 text-3xl font-bold text-[var(--brand)]">Complete your payment</h1>
+      {stockHoldExpired || stockSeconds <= 0 ? <div className="mt-5 rounded-xl bg-amber-50 p-4 text-amber-900"><p>Your one-hour stock hold has expired. If you already transferred money, contact the shop before placing another order.</p><a className="mt-3 inline-block font-semibold underline" href="https://wa.me/971502560924" target="_blank" rel="noopener noreferrer">Contact us on WhatsApp</a><button className="mt-4 block font-semibold underline" type="button" disabled={draftCancelling} onClick={async () => { setDraftCancelling(true); setDraftCancelError(""); try { const id = stockDraft?.id || localStorage.getItem(`in-stock-checkout-${session.user.id}`); if (id) await cancelInStockPaymentDraft(session.token, id); localStorage.removeItem(`in-stock-checkout-${session.user.id}`); setStockDraft(null); setStockHoldExpired(false); } catch (error) { setDraftCancelError(error.message || "Please contact the shop for help."); } finally { setDraftCancelling(false); } }}>I have not transferred payment — return to checkout</button>{draftCancelError && <p role="alert" className="mt-2">{draftCancelError}</p>}</div> : <>
+        <p className="mt-3 text-[var(--text-muted)]">Your items are held for one hour. Complete your bank transfer and submit the receipt before the timer ends.</p>
+        <p className="mt-3 font-bold text-[var(--brand)]">Hold remaining: {Math.floor(stockSeconds / 60)} min {String(stockSeconds % 60).padStart(2, "0")} sec</p>
+        <div className="mt-5 rounded-xl bg-[var(--surface-muted)] p-4">{stockDraft.items.map((item,index)=><p key={index}>{item.product_name} · {item.color} · {item.size} × {item.quantity}</p>)}<p className="mt-3 font-bold">Total: {formatMoney(stockDraft.total_amount)}</p></div>
+        {bankAccounts.length ? <div className="mt-5 space-y-3">{bankAccounts.map(account=><div key={account.id} className="rounded-xl border border-[var(--border)] p-4"><p className="font-bold">{account.label}</p><p>{account.bank_name} · {account.account_holder}</p><p className="font-mono font-bold">{account.account_number}</p></div>)}</div> : <p className="mt-4">Bank details are unavailable. Contact the shop before transferring.</p>}
+        {bankAccounts.length > 0 && <div className="mt-5"><DepositProofUpload kind="payment" amount={stockDraft.total_amount} session={session} onSubmitProof={(details)=>submitInStockDraftReceipt(session.token,stockDraft.id,details)} onSubmitted={async (result)=>{localStorage.removeItem(`in-stock-checkout-${session.user.id}`);setStockReceiptSubmitted(true);setStockDraft(null);setCheckoutResult(result);try{const cart=await getMyCart(session.token);setCartData(cart);onCartChanged?.(cart);}catch{}}}/></div>}
+        <div className="mt-5 rounded-xl border border-[var(--border)] p-4"><p className="text-sm">Cancel this checkout only if you have not transferred the payment.</p><label className="mt-3 flex gap-2 text-sm"><input type="checkbox" checked={draftCancelAcknowledged} onChange={event=>setDraftCancelAcknowledged(event.target.checked)}/>I have not transferred payment.</label>{draftCancelError && <p role="alert" className="mt-2 text-rose-700">{draftCancelError}</p>}<button type="button" disabled={!draftCancelAcknowledged||draftCancelling} className="mt-3 font-semibold underline disabled:opacity-50" onClick={async()=>{setDraftCancelling(true);setDraftCancelError("");try{await cancelInStockPaymentDraft(session.token,stockDraft.id);localStorage.removeItem(`in-stock-checkout-${session.user.id}`);setStockDraft(null);setDraftCancelAcknowledged(false);}catch(error){setDraftCancelError(error.message||"Contact the shop for help.");}finally{setDraftCancelling(false);}}}>Cancel checkout and release hold</button></div>
+      </>}
+      <Link className="mt-6 inline-flex font-semibold text-[var(--brand)] underline" to="/shop">Continue shopping</Link>
+    </section></main>;
+  }
+
   if (preorderDraft && !checkoutResult) {
     return (
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
@@ -411,7 +471,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
               ? "Your order has been placed. Complete your deposit and upload your receipt to proceed."
               : allReceiptsSubmitted
                 ? "Your receipt has been submitted and is awaiting confirmation."
-                : "Your order was received and is awaiting processing."}
+                : stockReceiptSubmitted ? "Your receipt has been submitted and is awaiting confirmation." : "Your order was received and is awaiting processing."}
           </p>
 
           <div className="mt-7 space-y-3">
@@ -532,13 +592,10 @@ export default function CheckoutPage({ session, onCartChanged }) {
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-6 lg:px-8">
-      <Link
-        className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand)] hover:text-[var(--accent)]"
-        to="/cart"
-      >
-        <ArrowLeft size={17} />
-        Back to cart
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand)] hover:text-[var(--accent)]" to="/cart"><ArrowLeft size={17} />Back to cart</Link>
+        <Link className="inline-flex items-center justify-center rounded-xl border border-[var(--brand)] px-4 py-2 text-sm font-semibold text-[var(--brand)] hover:bg-[var(--surface-muted)]" to="/shop">Continue shopping</Link>
+      </div>
 
       <div className="mt-4">
         <p className="text-sm font-bold tracking-[0.16em] text-[var(--accent)]">
@@ -798,6 +855,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
                     />
                   </span>
                 </label>
+                {inStockDelivery.paymentMethod === "bank_transfer" && <fieldset className="mt-4 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4"><legend className="font-semibold">When would you like to pay?</legend><label className="flex gap-2"><input type="radio" name="bankTransferTiming" value="now" checked={inStockDelivery.bankTransferTiming === "now"} onChange={(event)=>updateDelivery("inStock","bankTransferTiming",event.target.value)}/>Pay now — your items are held for one hour while you submit the receipt.</label><label className="flex gap-2"><input type="radio" name="bankTransferTiming" value="when_ready" checked={inStockDelivery.bankTransferTiming === "when_ready"} onChange={(event)=>updateDelivery("inStock","bankTransferTiming",event.target.value)}/>Pay when ready — your items are reserved when you place the order.</label></fieldset>}
               </section>
             )}
 
@@ -1082,7 +1140,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
                 ? "Creating your order..."
                 : hasPreorderItems
                   ? "Go to deposit"
-                  : "Place secure order"}
+                  : hasInStockItems && inStockDelivery.paymentMethod === "bank_transfer" && inStockDelivery.bankTransferTiming === "now" ? "Go to payment" : "Place secure order"}
             </button>
             {hasPreorderItems && (
               <p className="mt-3 text-xs leading-5 text-[var(--text-muted)]">

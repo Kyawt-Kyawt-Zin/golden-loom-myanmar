@@ -1,4 +1,4 @@
-import { ShoppingBag, Check, Clock3, PackageCheck, Minus, Plus } from "lucide-react";
+import { ShoppingBag, Check, Clock3, PackageCheck, Minus, Plus, ArrowLeft } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -52,6 +52,7 @@ export default function ProductDetailPage({ session, onCartChanged }) {
   const [cartErrorMessage, setCartErrorMessage] = useState("");
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [cartData, setCartData] = useState(null);
+  const [pendingSelection, setPendingSelection] = useState(null);
   const [isCartLoading, setIsCartLoading] = useState(Boolean(session?.token));
   const [cartLoadError, setCartLoadError] = useState("");
   const [cartReloadKey, setCartReloadKey] = useState(0);
@@ -146,12 +147,15 @@ export default function ProductDetailPage({ session, onCartChanged }) {
   const selectedCartItem = cartData?.items?.find(
     (item) => Number(item.product_variant_id) === Number(selectedVariant?.id),
   );
-  const cannotIncrease = selectedCartItem && selectedVariant?.fulfillment_type === "in_stock" &&
-    Number(selectedCartItem.quantity) >= Number(selectedVariant.stock_quantity);
+  const selectedQuantity = pendingSelection && pendingSelection.variantId === selectedVariant?.id
+    ? pendingSelection.quantity : Number(selectedCartItem?.quantity || 0);
+  const hasSelectedQuantity = Boolean(pendingSelection && pendingSelection.variantId === selectedVariant?.id) || Boolean(selectedCartItem);
+  const cannotIncrease = selectedVariant?.fulfillment_type === "in_stock" && selectedQuantity >= Number(selectedVariant.stock_quantity);
 
   useEffect(() => {
     setCartMessage("");
     setCartErrorMessage("");
+    setPendingSelection(null);
   }, [selectedVariant?.id]);
 
   const selectedImage = useMemo(() => {
@@ -219,67 +223,43 @@ export default function ProductDetailPage({ session, onCartChanged }) {
     }
   };
 
-  const handleAddToCart = async () => {
-    if (!selectedVariant || isVariantOutOfStock(selectedVariant)) {
-      return;
-    }
-
-    if (!session) {
-      navigate("/account");
-      return;
-    }
-
-    try {
-      setCartErrorMessage("");
-      setCartMessage("");
-      setIsAddingToCart(true);
-
-      const updatedCart = await addItemToCart(session.token, {
-        productVariantId: selectedVariant.id,
-        quantity: 1,
-      });
-
-      if (currentCustomerId.current !== session.user?.id) return;
-      cartRequestVersion.current += 1;
-      setCartData(updatedCart);
-      setIsCartLoading(false);
-      onCartChanged?.(updatedCart);
-
-      setCartMessage(
-        `${product.name} (${selectedVariant.color} · ${selectedVariant.size}) was added to your cart.`,
-      );
-    } catch (error) {
-      setCartErrorMessage(
-        error.message || "Unable to add this item to your cart.",
-      );
-    } finally {
-      setIsAddingToCart(false);
-    }
+  const handleAddToCart = () => {
+    if (!selectedVariant || isVariantOutOfStock(selectedVariant)) return;
+    if (!session) { navigate("/account"); return; }
+    setCartErrorMessage("");
+    setCartMessage("Choose a quantity, then select Go to cart to save it.");
+    setPendingSelection({ variantId: selectedVariant.id, quantity: 1 });
   };
 
-  const handleQuantityChange = async (change) => {
-    if (!session || !selectedCartItem || isAddingToCart) return;
-    const nextQuantity = Number(selectedCartItem.quantity) + change;
+  const handleQuantityChange = (change) => {
+    if (!selectedVariant || isAddingToCart) return;
+    const next = Math.max(0, selectedQuantity + change);
     if (change > 0 && (cannotIncrease || isVariantOutOfStock(selectedVariant))) return;
-    if (nextQuantity === 0 && !window.confirm("Remove this item from your cart?")) return;
+    setCartMessage("Quantity will be saved when you go to your cart.");
+    setPendingSelection({ variantId: selectedVariant.id, quantity: next });
+  };
 
+  const handleGoToCart = async () => {
+    if (!pendingSelection || pendingSelection.variantId !== selectedVariant?.id) { navigate("/cart"); return; }
+    setIsAddingToCart(true);
+    setCartErrorMessage("");
     try {
-      setCartErrorMessage("");
-      setCartMessage("");
-      setIsAddingToCart(true);
-      const updatedCart = nextQuantity === 0
-        ? await removeCartItem(session.token, selectedCartItem.cart_item_id)
-        : await updateCartItemQuantity(session.token, selectedCartItem.cart_item_id, nextQuantity);
+      const currentCart = await getMyCart(session.token);
+      const currentItem = currentCart.items?.find(item => Number(item.product_variant_id) === Number(selectedVariant.id));
+      if (Number(currentItem?.quantity || 0) !== Number(selectedCartItem?.quantity || 0)) {
+        setCartData(currentCart);
+        setCartErrorMessage("Your cart changed in another tab. Please review your selected quantity and try again.");
+        return;
+      }
+      let updatedCart = currentCart;
+      if (currentItem && selectedQuantity === 0) updatedCart = await removeCartItem(session.token, currentItem.cart_item_id);
+      else if (currentItem && Number(currentItem.quantity) !== selectedQuantity) updatedCart = await updateCartItemQuantity(session.token, currentItem.cart_item_id, selectedQuantity);
+      else if (!currentItem && selectedQuantity > 0) updatedCart = await addItemToCart(session.token, { productVariantId: selectedVariant.id, quantity: selectedQuantity });
       if (currentCustomerId.current !== session.user?.id) return;
-      cartRequestVersion.current += 1;
-      setCartData(updatedCart);
-      setIsCartLoading(false);
       onCartChanged?.(updatedCart);
-    } catch (error) {
-      setCartErrorMessage(error.message || "Unable to update item quantity.");
-    } finally {
-      setIsAddingToCart(false);
-    }
+      navigate("/cart");
+    } catch (error) { setCartErrorMessage(error.message || "Unable to update your cart."); }
+    finally { setIsAddingToCart(false); }
   };
 
   if (isLoading) {
@@ -327,10 +307,10 @@ export default function ProductDetailPage({ session, onCartChanged }) {
   return (
     <main className="mx-auto min-w-0 w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
       <Link
-        className="inline-flex text-sm font-semibold text-[var(--brand)] transition hover:text-[var(--accent)]"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand)] transition hover:text-[var(--accent)]"
         to="/shop"
       >
-        Back to sweaters
+        <ArrowLeft aria-hidden="true" size={17} /> Back to sweaters
       </Link>
 
       <section className="mt-6 grid min-w-0 grid-cols-1 gap-8 rounded-[2rem] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8 lg:grid-cols-2 lg:p-10">
@@ -531,17 +511,17 @@ export default function ProductDetailPage({ session, onCartChanged }) {
                   <p>{cartLoadError}</p>
                   <button className="mt-2 font-bold underline" onClick={() => setCartReloadKey((key) => key + 1)} type="button">Try again</button>
                 </div>
-              ) : session && selectedCartItem ? (
+              ) : session && hasSelectedQuantity ? (
                 <div className="mt-5 flex flex-wrap items-end gap-3">
                   <div>
-                    <p className="mb-2 text-sm font-semibold text-[var(--text-main)]">Quantity in cart</p>
+                    <p className="mb-2 text-sm font-semibold text-[var(--text-main)]">Selected quantity</p>
                     <div className="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-                      <button aria-label={Number(selectedCartItem.quantity) === 1 ? "Remove item from cart" : "Decrease quantity"} className="inline-flex h-12 w-12 items-center justify-center text-[var(--brand)] disabled:opacity-45" disabled={isAddingToCart || isCartLoading} onClick={() => handleQuantityChange(-1)} type="button"><Minus size={18} /></button>
-                      <span aria-live="polite" className="min-w-10 text-center font-bold text-[var(--text-main)]">{selectedCartItem.quantity}</span>
+                      <button aria-label={selectedQuantity === 0 ? "Quantity is zero" : "Decrease quantity"} className="inline-flex h-12 w-12 items-center justify-center text-[var(--brand)] disabled:opacity-45" disabled={isAddingToCart || isCartLoading || selectedQuantity === 0} onClick={() => handleQuantityChange(-1)} type="button"><Minus size={18} /></button>
+                      <span aria-live="polite" className="min-w-10 text-center font-bold text-[var(--text-main)]">{selectedQuantity}</span>
                       <button aria-label="Increase quantity" className="inline-flex h-12 w-12 items-center justify-center text-[var(--brand)] disabled:opacity-45" disabled={isAddingToCart || isCartLoading || cannotIncrease || isVariantOutOfStock(selectedVariant)} onClick={() => handleQuantityChange(1)} type="button"><Plus size={18} /></button>
                     </div>
                   </div>
-                  <Link className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-5 py-3 font-semibold text-white transition hover:bg-[var(--brand-strong)]" to="/cart"><ShoppingBag size={18} />Go to cart</Link>
+                  <button className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-5 py-3 font-semibold text-white transition hover:bg-[var(--brand-strong)] disabled:opacity-60" disabled={isAddingToCart} onClick={handleGoToCart} type="button"><ShoppingBag size={18} />{isAddingToCart ? "Saving..." : "Go to cart"}</button>
                 </div>
               ) : (
                 <button

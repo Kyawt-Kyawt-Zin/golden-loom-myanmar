@@ -24,6 +24,7 @@ export default function DepositProofUpload({
   session,
   onSubmitted,
   onSubmitProof,
+  kind = "deposit",
 }) {
   const [transactionReference, setTransactionReference] = useState("");
   const [paymentProof, setPaymentProof] = useState(null);
@@ -148,16 +149,16 @@ export default function DepositProofUpload({
 
         <div>
           <p className="text-sm font-bold tracking-[0.12em] text-[var(--brand)]">
-            DEPOSIT RECEIPT
+            {kind === "deposit" ? "DEPOSIT RECEIPT" : "PAYMENT RECEIPT"}
           </p>
           <h3 className="font-bold text-[var(--brand)]">
-            Submit your {formatMoney(amount)} deposit proof
+            Submit your {formatMoney(amount)} {kind === "deposit" ? "deposit" : "payment"} proof
           </h3>
         </div>
       </div>
 
       <p className="mt-3 text-sm leading-6 text-[var(--text-muted)]">
-        Transfer the deposit to the bank account shown above, then upload the
+        Transfer the {kind === "deposit" ? "deposit" : "payment"} to the bank account shown above, then upload the
         screenshot and transaction reference for confirmation.
       </p>
 

@@ -31,7 +31,7 @@ const formatDate = (value) => {
 };
 
 const formatLabel = (value) =>
-  value === "deposit_submitted" ? "Receipt submitted · awaiting confirmation" : String(value || "")
+  ["deposit_submitted", "payment_submitted"].includes(value) ? "Receipt submitted · awaiting confirmation" : String(value || "")
     .replaceAll("_", " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
@@ -89,7 +89,7 @@ export default function CustomerOrderDetailPage({ session }) {
         setRequestLoadError("Unable to load cancellation requests. Please try again.");
       }
 
-      if (details.order.fulfillment_type === "preorder") {
+      if (details.order.fulfillment_type === "preorder" || details.payments.some((payment) => payment.payment_method === "bank_transfer")) {
         try {
           const accounts = await getActiveBankAccounts();
           setBankAccounts(accounts);
@@ -109,7 +109,7 @@ export default function CustomerOrderDetailPage({ session }) {
   }, [loadOrder]);
 
   useEffect(() => {
-    if (!isLoading && orderDetails && ["#cancellation", "#pickup"].includes(location.hash)) {
+    if (!isLoading && orderDetails && ["#cancellation", "#pickup", "#bank-payment"].includes(location.hash)) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }
   }, [isLoading, orderDetails, location.hash]);
@@ -188,6 +188,11 @@ export default function CustomerOrderDetailPage({ session }) {
     (payment) => payment.payment_type === "deposit",
   );
 
+  const remainingBankPayment = payments.find((payment) =>
+    payment.payment_method === "bank_transfer" && ["remaining_balance", "full_payment"].includes(payment.payment_type),
+  );
+  const bankPaymentReady = ["ready_for_delivery", "ready_for_pickup"].includes(order.status);
+
   const isDepositPending = depositPayment?.status === "pending";
   const isDepositSubmitted = depositPayment?.status === "submitted";
   const isDepositConfirmed = depositPayment?.status === "confirmed";
@@ -243,12 +248,13 @@ export default function CustomerOrderDetailPage({ session }) {
             {order.delivery_method === "pickup" && <p><Link className="font-semibold text-[var(--brand)] underline" to="/contact">Pickup location and contact</Link></p>}
             {order.delivery_address && <p>{order.delivery_address}</p>}
             {order.pickup_time_slot && <p>{order.pickup_time_slot}</p>}
+            {order.delivery_method === "pickup" && order.pickup_window && !["picked_up", "delivered", "cancelled"].includes(order.status) && <p>Suggested pickup deadline: {order.pickup_window.maxDate} (Dubai time).</p>}
             {order.delivery_method === "pickup" && !order.pickup_window && !order.pickup_time_slot && (
               <p>{["pending", "confirmed", "processing"].includes(order.status) && order.fulfillment_type === "preorder" ? "Choose your pickup time once your preorder is ready." : order.status === "pending" ? "Choose your pickup time after your order is confirmed." : "Please contact us to arrange pickup."}</p>
             )}
             {order.delivery_method === "pickup" && order.pickup_window && ["confirmed", "processing", "ready_for_pickup"].includes(order.status) && (order.fulfillment_type !== "preorder" || order.status === "ready_for_pickup") && (
               order.pickup_window.expired || order.pickup_window.minDate > order.pickup_window.maxDate ? (
-                <p>The pickup window has passed. Please contact us to arrange pickup.</p>
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4"><p>The pickup window has passed. If you cannot collect your order, we can discuss delivery and any applicable charge.</p><a className="mt-3 inline-flex rounded-xl bg-[var(--brand)] px-4 py-2 font-semibold text-[var(--on-brand)]" href="https://wa.me/971502560924" target="_blank" rel="noopener noreferrer">Contact us on WhatsApp</a></div>
               ) : (
                 <form className="mt-4 space-y-3" onSubmit={handlePickupSubmit}>
                   <p>Choose a future pickup time within seven days, between 9:00 AM and 3:00 PM Dubai time.</p>
@@ -320,6 +326,19 @@ export default function CustomerOrderDetailPage({ session }) {
         </div>
       </section>
 
+      <section aria-label="Order price breakdown" className="mt-5 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm">
+        <h2 className="text-lg font-bold text-[var(--brand)]">Order price breakdown</h2>
+        <dl className="mt-4 space-y-3 text-sm">
+          <div className="flex justify-between gap-4"><dt>Items subtotal</dt><dd>{formatMoney(order.subtotal)}</dd></div>
+          <div className="flex justify-between gap-4"><dt>Delivery fee</dt><dd>{formatMoney(order.delivery_fee)}</dd></div>
+          <div className="flex justify-between gap-4 border-t border-[var(--border)] pt-3 text-base font-bold text-[var(--brand)]"><dt>Grand total</dt><dd>{formatMoney(order.total_amount)}</dd></div>
+          {depositPayment && <div className="flex justify-between gap-4"><dt>Deposit ({formatLabel(depositPayment.status)})</dt><dd>− {formatMoney(depositPayment.amount)}</dd></div>}
+          {payments.filter((payment) => payment.payment_type === "remaining_balance").map((payment) => (
+            <div className="flex justify-between gap-4 font-semibold" key={payment.id}><dt>Balance after deposit ({formatLabel(payment.status)})</dt><dd>{formatMoney(payment.amount)}</dd></div>
+          ))}
+        </dl>
+        {depositPayment && depositPayment.status !== "confirmed" && <p className="mt-3 text-xs text-[var(--text-muted)]">The balance shown assumes the deposit is confirmed.</p>}
+      </section>
       <section id="cancellation" className="mt-5 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm">
         <h2 className="text-lg font-bold text-[var(--brand)]">Cancellation request</h2>
         {requestLoadError ? <p className="mt-3 text-sm text-rose-700">{requestLoadError}</p> : cancellation && cancellation.status === "pending" ? (
@@ -335,6 +354,21 @@ export default function CustomerOrderDetailPage({ session }) {
           </form>
         ) : <p className="mt-3 text-sm">This order can no longer be cancelled online. Please contact us for help.</p>}
       </section>
+
+      {remainingBankPayment && bankPaymentReady && (
+        <section id="bank-payment" className="mt-5 scroll-mt-32 rounded-3xl border border-[var(--border)] bg-[var(--surface-muted)] p-6">
+          <p className="text-sm font-bold tracking-[0.14em] text-[var(--brand)]">BANK TRANSFER</p>
+          <h2 className="mt-2 text-xl font-bold text-[var(--brand)]">{remainingBankPayment.payment_type === "remaining_balance" ? "Remaining balance" : "Order payment"}: {formatMoney(remainingBankPayment.amount)}</h2>
+          {remainingBankPayment.status === "pending" && <>
+            <p className="mt-2 text-sm text-[var(--text-muted)]">Please transfer your payment and submit the receipt within 48 hours of your order being ready. If you need more time, contact the shop.</p>
+            {order.bank_payment_due_at && <p className="mt-2 text-sm font-semibold">Suggested payment deadline: {new Intl.DateTimeFormat("en-AE", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dubai" }).format(new Date(order.bank_payment_due_at))} Dubai time.</p>}
+            {bankAccounts.length ? <div className="mt-4 space-y-3">{bankAccounts.map(account => <div key={account.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"><p className="font-bold">{account.label}</p><p className="text-sm">{account.bank_name} · {account.account_holder}</p><p className="font-mono font-bold">{account.account_number}</p></div>)}</div> : <p className="mt-4">Bank details are unavailable. Please contact the shop before transferring.</p>}
+            {bankAccounts.length > 0 && <div className="mt-5"><DepositProofUpload kind="payment" amount={remainingBankPayment.amount} paymentId={remainingBankPayment.id} session={session} onSubmitted={loadOrder} /></div>}
+          </>}
+          {remainingBankPayment.status === "submitted" && <p className="mt-3">Your receipt was submitted and is awaiting confirmation.</p>}
+          {remainingBankPayment.status === "confirmed" && <p className="mt-3">Your payment has been confirmed.</p>}
+        </section>
+      )}
 
       {order.fulfillment_type === "preorder" && (
         <section className="mt-5 rounded-3xl border border-[var(--border)] bg-[var(--surface-muted)] p-6">

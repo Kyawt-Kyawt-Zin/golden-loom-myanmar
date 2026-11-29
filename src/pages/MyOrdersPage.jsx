@@ -48,7 +48,7 @@ const getCustomerOrderStatus = (status) => {
 };
 
 const getCustomerPaymentLabel = (order) => {
-  if (order.payment_status === "deposit_submitted") {
+  if (["deposit_submitted", "payment_submitted"].includes(order.payment_status)) {
     return "Receipt submitted · awaiting confirmation";
   }
   if (
@@ -73,7 +73,7 @@ const getPaymentStyle = (paymentStatus) => {
     return "bg-emerald-100 text-emerald-800";
   }
 
-  if (paymentStatus === "deposit_pending" || paymentStatus === "deposit_submitted") {
+  if (paymentStatus === "deposit_pending" || paymentStatus === "deposit_submitted" || paymentStatus === "payment_submitted") {
     return "bg-amber-100 text-amber-900";
   }
 
@@ -186,6 +186,10 @@ export default function MyOrdersPage({ session }) {
               className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm"
               key={order.id}
             >
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+                <p className="break-all text-sm font-bold text-[var(--brand)]">Order {order.order_number}</p>
+                <span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-sm font-semibold text-[var(--brand)]">{getCustomerOrderStatus(order.status)}</span>
+              </div>
               <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 flex-1 items-start gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-muted)] text-[var(--brand)]" aria-hidden="true">
@@ -213,8 +217,7 @@ export default function MyOrdersPage({ session }) {
                   )}
 
                   <p className="mt-2 break-all text-xs text-[var(--text-muted)]">
-                    Order {order.order_number}
-                    {Number(order.total_item_quantity) > 0 && ` · ${formatItemCount(order.total_item_quantity)}`}
+                    {Number(order.total_item_quantity) > 0 && formatItemCount(order.total_item_quantity)}
                   </p>
 
                   <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -231,8 +234,7 @@ export default function MyOrdersPage({ session }) {
                   </div>
 
                   <p className="mt-3 text-sm text-[var(--text-muted)]">
-                    Placed {formatDate(order.created_at)} ·{" "}
-                    {getCustomerOrderStatus(order.status)}
+                    Placed {formatDate(order.created_at)}
                   </p>
 
                   {order.fulfillment_type === "preorder" &&
