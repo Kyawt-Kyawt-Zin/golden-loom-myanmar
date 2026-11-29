@@ -1113,13 +1113,13 @@ export default function CheckoutPage({ session, onCartChanged }) {
               </div>
               {hasInStockItems && (
                 <div className="flex justify-between gap-3">
-                  <span>In-stock delivery or pickup</span>
+                  <span>{inStockDelivery.deliveryMethod === "pickup" ? "Pickup fee" : "Delivery charge"}</span>
                   <span>{inStockFee === null ? "Choose delivery" : formatMoney(inStockFee)}</span>
                 </div>
               )}
               {hasPreorderItems && (
                 <div className="flex justify-between gap-3">
-                  <span>Preorder delivery or pickup</span>
+                  <span>{preorderDelivery.deliveryMethod === "pickup" ? "Pickup fee" : "Delivery charge"}</span>
                   <span>{preorderFee === null ? "Choose delivery" : formatMoney(preorderFee)}</span>
                 </div>
               )}
