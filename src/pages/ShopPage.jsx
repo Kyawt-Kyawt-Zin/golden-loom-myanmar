@@ -3,6 +3,7 @@ import {
   PackageCheck,
   Search,
   SlidersHorizontal,
+  Sparkles,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -266,7 +267,12 @@ export default function ShopPage() {
                     className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
                     key={product.id}
                   >
-                    <div className="aspect-[4/3] bg-[var(--surface-muted)]">
+                    <div className="relative aspect-[4/3] bg-[var(--surface-muted)]">
+                      {Number(product.is_new) === 1 && (
+                        <span className="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-300 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-emerald-950 shadow-md" aria-label="New product">
+                          <Sparkles aria-hidden="true" size={14} /> New
+                        </span>
+                      )}
                       {imageUrl ? (
                         <img
                           alt={product.name}
