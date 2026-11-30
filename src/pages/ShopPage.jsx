@@ -270,7 +270,7 @@ export default function ShopPage() {
                     <div className="relative aspect-[4/3] bg-[var(--surface-muted)]">
                       {Number(product.is_new) === 1 && (
                         <span
-                          className="absolute left-1 top-3 z-10 inline-flex items-center gap-1 rounded-full border border-amber-300 bg-transparent px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-500"
+                          className="absolute left-1 top-3 z-10 inline-flex items-center gap-1 rounded-full border border-amber-300 bg-emerald-300 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-500"
                           aria-label="New product"
                         >
                           <Sparkles aria-hidden="true" size={10} /> New
