@@ -1,3 +1,4 @@
+import RequiredMark from "../components/RequiredMark.jsx";
 import { Eye, EyeOff, LogOut, Package, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -27,6 +28,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
   const [mode, setMode] = useState("login");
   const [form, setForm] = useState(initialForm);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
@@ -132,6 +134,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
     setMode(nextMode);
     setErrorMessage("");
     setShowPassword(false);
+    setShowConfirmPassword(false);
   };
 
   const validateForm = () => {
@@ -423,16 +426,18 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
         </div>
 
         <form className="mt-7 space-y-5" onSubmit={handleSubmit} noValidate>
+          <p className="text-sm text-[var(--text-muted)]"><RequiredMark /> Required fields</p>
           {isRegistering && (
             <>
               <label
                 className="block text-sm font-semibold text-[var(--text-main)]"
                 htmlFor="fullName"
               >
-                Full name
+                Full name <RequiredMark />
                 <input
                   className="mt-2 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
                   id="fullName"
+                  required
                   onChange={(event) =>
                     updateField("fullName", event.target.value)
                   }
@@ -445,10 +450,11 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
                 className="block text-sm font-semibold text-[var(--text-main)]"
                 htmlFor="phone"
               >
-                Phone number
+                Phone number <RequiredMark />
                 <input
                   className="mt-2 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
                   id="phone"
+                  required
                   inputMode="tel"
                   onChange={(event) => updateField("phone", event.target.value)}
                   placeholder="+971501234567"
@@ -462,10 +468,11 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
             className="block text-sm font-semibold text-[var(--text-main)]"
             htmlFor="email"
           >
-            Email address
+            Email address <RequiredMark />
             <input
               className="mt-2 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
               id="email"
+              required
               inputMode="email"
               onChange={(event) => updateField("email", event.target.value)}
               placeholder="name@example.com"
@@ -477,11 +484,12 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
             className="block text-sm font-semibold text-[var(--text-main)]"
             htmlFor="password"
           >
-            Password
+            Password <RequiredMark />
             <span className="relative mt-2 block">
               <input
                 className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 pr-12 outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
                 id="password"
+                required
                 onChange={(event) =>
                   updateField("password", event.target.value)
                 }
@@ -504,8 +512,13 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
 
           {isRegistering && (
             <label className="block text-sm font-semibold text-[var(--text-main)]" htmlFor="confirm-password">
-              Confirm password
-              <input id="confirm-password" type={showPassword ? "text" : "password"} autoComplete="new-password" value={form.confirmPassword} onChange={(event) => updateField("confirmPassword", event.target.value)} className="mt-2 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3" placeholder="Enter your password again" required />
+              Confirm password <RequiredMark />
+              <span className="relative mt-2 block">
+                <input id="confirm-password" type={showConfirmPassword ? "text" : "password"} autoComplete="new-password" value={form.confirmPassword} onChange={(event) => updateField("confirmPassword", event.target.value)} className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 pr-12" placeholder="Enter your password again" required />
+                <button aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[var(--text-muted)] hover:text-[var(--brand)]" onClick={() => setShowConfirmPassword((visible) => !visible)} type="button">
+                  {showConfirmPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                </button>
+              </span>
             </label>
           )}
           {errorMessage && (

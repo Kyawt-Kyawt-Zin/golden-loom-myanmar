@@ -1,3 +1,4 @@
+import RequiredMark from "./RequiredMark.jsx";
 import { useEffect, useState } from "react";
 import { CheckCircle2, FileImage, Upload } from "lucide-react";
 import {
@@ -162,7 +163,7 @@ export default function DepositProofUpload({
       )}
 
       <label className="mt-4 block text-sm font-semibold text-[var(--text-main)]">
-        Payment screenshot
+        Payment screenshot <RequiredMark />
         <span className="mt-2 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text-muted)]">
           <span className="flex min-w-0 items-center gap-2">
             <FileImage className="shrink-0 text-[var(--brand)]" size={18} />
@@ -177,6 +178,7 @@ export default function DepositProofUpload({
           </span>
 
           <input
+            aria-required="true"
             accept="image/jpeg,image/png,image/webp"
             className="sr-only"
             onChange={handleFileChange}

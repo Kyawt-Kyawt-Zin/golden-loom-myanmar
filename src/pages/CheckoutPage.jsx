@@ -1,3 +1,4 @@
+import RequiredMark from "../components/RequiredMark.jsx";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronDown, ArrowLeft, Check, ShoppingBag } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -643,9 +644,10 @@ export default function CheckoutPage({ session, onCartChanged }) {
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-sm font-bold text-[var(--brand)]">
                 1
               </span>
+              <p className="mt-4 text-sm text-[var(--text-muted)]"><RequiredMark /> Required fields</p>
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-semibold text-[var(--text-main)]">
-                  Recipient name
+                  Recipient name <RequiredMark />
                   <input
                     autoComplete="name"
                     className="mt-2 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 outline-none transition focus:border-[var(--accent)]"
@@ -659,7 +661,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
                 </label>
 
                 <label className="block text-sm font-semibold text-[var(--text-main)]">
-                  Recipient phone
+                  Recipient phone <RequiredMark />
                   <input
                     autoComplete="tel"
                     className="mt-2 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 outline-none transition focus:border-[var(--accent)]"
@@ -693,9 +695,10 @@ export default function CheckoutPage({ session, onCartChanged }) {
                 </div>
 
                 <label className="mt-4 block text-sm font-semibold text-[var(--text-main)]">
-                  Delivery method
+                  Delivery method <RequiredMark />
                   <span className="relative mt-2 block">
                     <select
+                      aria-required="true"
                       className="w-full appearance-none rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 pr-12 outline-none transition focus:border-[var(--accent)]"
                       onChange={(event) =>
                         updateDelivery(
@@ -725,7 +728,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
                   <div className="mt-4 grid gap-4">
                     <div>
                       <p className="text-sm font-semibold text-[var(--text-main)]">
-                        Delivery area
+                        Delivery area <RequiredMark />
                       </p>
 
                       {selectedInStockZone && (
@@ -764,7 +767,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
                         <div
                           aria-label="Choose your in-stock delivery area"
                           className="mt-2 grid gap-2 sm:grid-cols-2"
-                          role="radiogroup"
+                          role="radiogroup" aria-required="true"
                         >
                           {deliveryZones.map((zone) => {
                             const deliveryFee = getInStockDeliveryFee(zone);
@@ -803,7 +806,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
                     </div>
 
                     <label className="block text-sm font-semibold text-[var(--text-main)]">
-                      Delivery address
+                      Delivery address <RequiredMark />
                       <textarea
                         className="mt-2 min-h-24 w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 outline-none transition focus:border-[var(--accent)]"
                         onChange={(event) =>
@@ -821,9 +824,10 @@ export default function CheckoutPage({ session, onCartChanged }) {
                   </div>
                 )}
                 <label className="mt-4 block text-sm font-semibold text-[var(--text-main)]">
-                  Payment method
+                  Payment method <RequiredMark />
                   <span className="relative mt-2 block">
                     <select
+                      aria-required="true"
                       className="mt-2 w-full rounded-xl appearance-none border border-[var(--border)] bg-[var(--surface)] px-4 py-3 pr-12 outline-none transition focus:border-[var(--accent)]"
                       onChange={(event) =>
                         updateDelivery(
@@ -855,7 +859,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
                     />
                   </span>
                 </label>
-                {inStockDelivery.paymentMethod === "bank_transfer" && <fieldset className="mt-4 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4"><legend className="font-semibold">When would you like to pay?</legend><label className="flex gap-2"><input type="radio" name="bankTransferTiming" value="now" checked={inStockDelivery.bankTransferTiming === "now"} onChange={(event)=>updateDelivery("inStock","bankTransferTiming",event.target.value)}/>Pay now — your items are held for one hour while you submit the receipt.</label><label className="flex gap-2"><input type="radio" name="bankTransferTiming" value="when_ready" checked={inStockDelivery.bankTransferTiming === "when_ready"} onChange={(event)=>updateDelivery("inStock","bankTransferTiming",event.target.value)}/>Pay when ready — your items are reserved when you place the order.</label></fieldset>}
+                {inStockDelivery.paymentMethod === "bank_transfer" && <fieldset className="mt-4 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4"><legend className="font-semibold">When would you like to pay? <RequiredMark /></legend><label className="flex gap-2"><input type="radio" name="bankTransferTiming" required value="now" checked={inStockDelivery.bankTransferTiming === "now"} onChange={(event)=>updateDelivery("inStock","bankTransferTiming",event.target.value)}/>Pay now — your items are held for one hour while you submit the receipt.</label><label className="flex gap-2"><input type="radio" name="bankTransferTiming" value="when_ready" checked={inStockDelivery.bankTransferTiming === "when_ready"} onChange={(event)=>updateDelivery("inStock","bankTransferTiming",event.target.value)}/>Pay when ready — your items are reserved when you place the order.</label></fieldset>}
               </section>
             )}
 
@@ -878,9 +882,10 @@ export default function CheckoutPage({ session, onCartChanged }) {
                 </div>
 
                 <label className="mt-4 block text-sm font-semibold text-[var(--text-main)]">
-                  Delivery method
+                  Delivery method <RequiredMark />
                   <span className="relative mt-2 block">
                     <select
+                      aria-required="true"
                       className="w-full appearance-none rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 pr-12 outline-none transition focus:border-[var(--accent)]"
                       onChange={(event) =>
                         updateDelivery(
@@ -910,7 +915,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
                   <div className="mt-4 grid gap-4">
                     <div>
                       <p className="text-sm font-semibold text-[var(--text-main)]">
-                        Delivery area
+                        Delivery area <RequiredMark />
                       </p>
 
                       {selectedPreorderZone && (
@@ -947,7 +952,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
                         <div
                           aria-label="Choose your preorder delivery area"
                           className="mt-2 grid gap-2 sm:grid-cols-2"
-                          role="radiogroup"
+                          role="radiogroup" aria-required="true"
                         >
                           {deliveryZones.map((zone) => {
                             const isSelected =
@@ -985,7 +990,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
                     </div>
 
                     <label className="block text-sm font-semibold text-[var(--text-main)]">
-                      Delivery address
+                      Delivery address <RequiredMark />
                       <textarea
                         className="mt-2 min-h-24 w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 outline-none transition focus:border-[var(--accent)]"
                         onChange={(event) =>
@@ -1007,9 +1012,10 @@ export default function CheckoutPage({ session, onCartChanged }) {
             {hasPreorderItems && preorderDelivery.deliveryMethod && (
               <>
                 <label className="mt-4 block text-sm font-semibold text-[var(--text-main)]">
-                  Remaining-balance payment
+                  Remaining-balance payment <RequiredMark />
                   <span className="relative mt-2 block">
                     <select
+                      aria-required="true"
                       className="w-full appearance-none rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 pr-12 outline-none transition focus:border-[var(--accent)]"
                       onChange={(event) =>
                         updateDelivery(
@@ -1045,7 +1051,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
 
                 <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
                   <input
-                    checked={preorderTermsAccepted}
+                    required checked={preorderTermsAccepted}
                     className="mt-1 h-4 w-4 accent-[var(--brand)]"
                     onChange={(event) =>
                       setPreorderTermsAccepted(event.target.checked)
@@ -1059,7 +1065,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
                       20% bank-transfer deposit
                     </strong>{" "}
                     is required to reserve preorder items. The remaining balance
-                    is paid using my selected method.
+                    is paid using my selected method. <RequiredMark />
                   </span>
                 </label>
               </>
