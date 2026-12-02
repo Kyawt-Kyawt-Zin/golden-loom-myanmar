@@ -5,6 +5,7 @@ import StoreFooter from "./components/StoreFooter.jsx";
 import StoreHeader from "./components/StoreHeader.jsx";
 import useCustomerSession from "./hooks/useCustomerSession.js";
 import AccountPage from "./pages/AccountPage.jsx";
+import PasswordResetPage from "./pages/PasswordResetPage.jsx";
 import MyOrdersPage from "./pages/MyOrdersPage.jsx";
 import CustomerOrderDetailPage from "./pages/CustomerOrderDetailsPage.jsx";
 import useTheme from "./hooks/useTheme.js";
@@ -78,6 +79,8 @@ function App() {
           <Route path="/" element={<HomePage />} />
 
           <Route path="/shop" element={<ShopPage />} />
+          <Route path="/forgot-password" element={<PasswordResetPage />} />
+          <Route path="/reset-password" element={<PasswordResetPage reset />} />
 
           <Route
             path="/shop/:slug"

@@ -316,7 +316,7 @@ export default function ShopPage() {
                             : `From ${formatPrice(product.starting_price)}`}
                         </p>
                         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand)]">
-                          {(product.has_in_stock || product.has_preorder) && (
+                          {Boolean(Number(product.has_in_stock) || Number(product.has_preorder)) && (
                             <PackageCheck size={16} />
                           )}
                           {availabilityLabel(product)}

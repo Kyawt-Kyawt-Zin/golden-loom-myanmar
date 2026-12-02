@@ -517,7 +517,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
               <p className="mt-2 text-sm leading-6 text-[var(--text-muted)]">
                 {allReceiptsSubmitted
                   ? "Your deposit is awaiting confirmation."
-                  : "Use an AED bank account below, then upload your payment screenshot and transaction reference for confirmation."}
+                  : "Use an AED bank account below, then upload your payment screenshot for confirmation."}
               </p>
 
               {!allReceiptsSubmitted && (bankAccounts.length > 0 ? (

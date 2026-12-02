@@ -1,3 +1,5 @@
+import { ListPagination } from "../components/ListPagination.jsx";
+import { useListPagination } from "../components/useListPagination.js";
 import {
   ArrowLeft,
   CalendarDays,
@@ -39,6 +41,7 @@ export default function CustomerOrderDetailPage({ session }) {
   const { orderId } = useParams();
   const location = useLocation();
   const [orderDetails, setOrderDetails] = useState(null);
+  const itemPages = useListPagination(orderDetails?.items || []);
   const [bankAccounts, setBankAccounts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -168,7 +171,7 @@ export default function CustomerOrderDetailPage({ session }) {
     );
   }
 
-  const { order, items, payments } = orderDetails;
+  const { order, payments } = orderDetails;
   const cancellation = requests.find((request) => request.order_number === order.order_number && request.request_type === "cancel_order");
   const latePreorder = order.fulfillment_type === "preorder" && order.cancellation_deadline && Date.now() > new Date(order.cancellation_deadline).getTime();
   const submitCancellation = async (event) => {
@@ -303,7 +306,7 @@ export default function CustomerOrderDetailPage({ session }) {
         </div>
 
         <div className="mt-5 divide-y divide-[var(--border)]">
-          {items.map((item) => (
+          {itemPages.items.map((item) => (
             <div
               className="flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0"
               key={item.id}
@@ -324,6 +327,7 @@ export default function CustomerOrderDetailPage({ session }) {
             </div>
           ))}
         </div>
+        <ListPagination pagination={itemPages} />
       </section>
 
       <section aria-label="Order price breakdown" className="mt-5 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm">

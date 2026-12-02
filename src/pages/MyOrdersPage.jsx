@@ -1,3 +1,5 @@
+import { ListPagination } from "../components/ListPagination.jsx";
+import { useListPagination } from "../components/useListPagination.js";
 import { ArrowRight, Package, ReceiptText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -108,6 +110,8 @@ export default function MyOrdersPage({ session }) {
     loadOrders();
   }, [session]);
 
+  const pagination = useListPagination(orders);
+
   if (!session) {
     return (
       <main className="mx-auto flex w-full max-w-5xl flex-1 items-center px-4 py-14 sm:px-6 lg:px-8">
@@ -126,6 +130,8 @@ export default function MyOrdersPage({ session }) {
       </main>
     );
   }
+
+
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
@@ -181,7 +187,7 @@ export default function MyOrdersPage({ session }) {
         </section>
       ) : (
         <div className="mt-8 space-y-4">
-          {orders.map((order) => (
+          {pagination.items.map((order) => (
             <article
               className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm"
               key={order.id}
@@ -268,6 +274,7 @@ export default function MyOrdersPage({ session }) {
           ))}
         </div>
       )}
+      <ListPagination pagination={pagination} />
     </main>
   );
 }

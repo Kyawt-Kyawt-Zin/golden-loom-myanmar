@@ -1,6 +1,6 @@
 import { Eye, EyeOff, LogOut, Package, UserRound } from "lucide-react";
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   deleteMyAccount,
   loginCustomer,
@@ -15,6 +15,7 @@ const initialForm = {
   email: "",
   phone: "",
   password: "",
+  confirmPassword: "",
 };
 
 const emailIsValid = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -143,6 +144,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
     }
 
     if (mode === "register") {
+      if (form.password !== form.confirmPassword) return "Passwords do not match.";
       if (!form.fullName.trim()) {
         return "Please enter your full name.";
       }
@@ -498,6 +500,14 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
             </span>
           </label>
 
+          {!isRegistering && <Link className="inline-block text-sm font-semibold text-[var(--brand)] underline" to="/forgot-password">Forgot password?</Link>}
+
+          {isRegistering && (
+            <label className="block text-sm font-semibold text-[var(--text-main)]" htmlFor="confirm-password">
+              Confirm password
+              <input id="confirm-password" type={showPassword ? "text" : "password"} autoComplete="new-password" value={form.confirmPassword} onChange={(event) => updateField("confirmPassword", event.target.value)} className="mt-2 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3" placeholder="Enter your password again" required />
+            </label>
+          )}
           {errorMessage && (
             <p className="rounded-xl bg-red-50 px-4 py-3 text-sm leading-6 text-red-700">
               {errorMessage}

@@ -404,7 +404,7 @@ export const submitDepositPaymentProof = async (
 ) => {
   const formData = new FormData();
 
-  formData.append("transactionReference", transactionReference);
+  if (transactionReference) formData.append("transactionReference", transactionReference);
   formData.append("paymentProof", paymentProof);
 
   return request(`/payments/${paymentId}/proof`, {
@@ -480,3 +480,6 @@ export const getCatalogImageUrl = (imagePath) => {
 
   return `${backendBaseUrl}${imagePath}`;
 };
+
+export const requestPasswordReset = (email) => request("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) });
+export const completePasswordReset = (token, password) => request("/auth/reset-password", { method: "POST", body: JSON.stringify({ token, password }) });

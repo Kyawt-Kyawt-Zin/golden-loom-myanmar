@@ -26,7 +26,6 @@ export default function DepositProofUpload({
   onSubmitProof,
   kind = "deposit",
 }) {
-  const [transactionReference, setTransactionReference] = useState("");
   const [paymentProof, setPaymentProof] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -75,11 +74,6 @@ export default function DepositProofUpload({
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!transactionReference.trim()) {
-      setErrorMessage("Enter the bank transaction reference.");
-      return;
-    }
-
     if (!paymentProof) {
       setErrorMessage("Choose your payment screenshot first.");
       return;
@@ -90,7 +84,6 @@ export default function DepositProofUpload({
       setIsSubmitting(true);
 
       const details = {
-        transactionReference: transactionReference.trim(),
         paymentProof,
       };
       let result;
@@ -159,7 +152,7 @@ export default function DepositProofUpload({
 
       <p className="mt-3 text-sm leading-6 text-[var(--text-muted)]">
         Transfer the {kind === "deposit" ? "deposit" : "payment"} to the bank account shown above, then upload the
-        screenshot and transaction reference for confirmation.
+        screenshot for confirmation.
       </p>
 
       {errorMessage && (
@@ -167,19 +160,6 @@ export default function DepositProofUpload({
           {errorMessage}
         </p>
       )}
-
-      <label className="mt-5 block text-sm font-semibold text-[var(--text-main)]">
-        Bank transaction reference
-        <input
-          className="mt-2 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--text-main)] outline-none transition focus:border-[var(--accent)]"
-          onChange={(event) => {
-            setTransactionReference(event.target.value);
-            setErrorMessage("");
-          }}
-          placeholder="For example: MB-20261123-001"
-          value={transactionReference}
-        />
-      </label>
 
       <label className="mt-4 block text-sm font-semibold text-[var(--text-main)]">
         Payment screenshot
