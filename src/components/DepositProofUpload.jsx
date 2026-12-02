@@ -34,17 +34,16 @@ export default function DepositProofUpload({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!paymentProof) {
-      setPreviewUrl("");
-      return undefined;
-    }
-
-    const temporaryPreviewUrl = URL.createObjectURL(paymentProof);
-
-    setPreviewUrl(temporaryPreviewUrl);
-
+    let active = true;
+    let temporaryPreviewUrl;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      temporaryPreviewUrl = paymentProof ? URL.createObjectURL(paymentProof) : "";
+      setPreviewUrl(temporaryPreviewUrl);
+    });
     return () => {
-      URL.revokeObjectURL(temporaryPreviewUrl);
+      active = false;
+      if (temporaryPreviewUrl) URL.revokeObjectURL(temporaryPreviewUrl);
     };
   }, [paymentProof]);
 

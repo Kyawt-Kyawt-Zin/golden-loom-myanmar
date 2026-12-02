@@ -1,4 +1,5 @@
-import { useConfirm } from "../components/ConfirmDialog.jsx";
+import LoadingState from "../components/LoadingState.jsx";
+import { useConfirm } from "../components/confirm-context.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Minus, PackageOpen, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -32,7 +33,7 @@ const formatText = (value) => {
 };
 
 const isUnavailable = (item) => {
-  if (!Boolean(item.variant_is_active) || !Boolean(item.product_is_active)) {
+  if (!item.variant_is_active || !item.product_is_active) {
     return true;
   }
 
@@ -72,7 +73,9 @@ export default function CartPage({ session, onCartChanged }) {
   }, [session]);
 
   useEffect(() => {
-    loadCart();
+    let active = true;
+    Promise.resolve().then(() => { if (active) loadCart(); });
+    return () => { active = false; };
   }, [loadCart]);
 
   const preorderDepositTotal = useMemo(() => {
@@ -218,7 +221,7 @@ export default function CartPage({ session, onCartChanged }) {
   if (isLoading) {
     return (
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-        <div className="h-64 animate-pulse rounded-3xl bg-[var(--surface-muted)]" />
+        <LoadingState label="Loading your cart" />
       </main>
     );
   }

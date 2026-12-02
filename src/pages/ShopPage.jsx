@@ -1,3 +1,5 @@
+import LoadingState from "../components/LoadingState.jsx";
+import LoadableImage from "../components/LoadableImage.jsx";
 import {
   ChevronDown,
   PackageCheck,
@@ -219,7 +221,9 @@ export default function ShopPage() {
             </button>
           </div>
         ) : isLoading ? (
-          <div className="grid gap-5 py-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <LoadingState label="Loading sweaters" />
+            <div className="grid gap-5 py-8 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((item) => (
               <div
                 className="animate-pulse overflow-hidden rounded-3xl border border-[var(--border)]"
@@ -233,6 +237,7 @@ export default function ShopPage() {
                 </div>
               </div>
             ))}
+          </div>
           </div>
         ) : items.length === 0 ? (
           <div className="mt-8 rounded-3xl border border-dashed border-[var(--border)] bg-[var(--page-bg)] px-6 py-16 text-center">
@@ -277,12 +282,7 @@ export default function ShopPage() {
                         </span>
                       )}
                       {imageUrl ? (
-                        <img
-                          alt={product.name}
-                          className="h-full w-full object-cover"
-                          loading="lazy"
-                          src={imageUrl}
-                        />
+                        <LoadableImage alt={product.name} className="h-full w-full" imageClassName="object-cover" loading="lazy" src={imageUrl} />
                       ) : (
                         <div className="flex h-full items-center justify-center text-sm font-medium text-[var(--text-muted)]">
                           Image coming soon

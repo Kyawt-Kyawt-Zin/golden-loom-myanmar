@@ -508,7 +508,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
             </span>
           </label>
 
-          {!isRegistering && <Link className="inline-block text-sm font-semibold text-[var(--brand)] underline" to="/forgot-password">Forgot password?</Link>}
+          {!isRegistering && <Link className="inline-block text-sm font-semibold text-[var(--brand)] underline" to="/forgot-password" state={{ email: form.email.trim() }}>Forgot password?</Link>}
 
           {isRegistering && (
             <label className="block text-sm font-semibold text-[var(--text-main)]" htmlFor="confirm-password">

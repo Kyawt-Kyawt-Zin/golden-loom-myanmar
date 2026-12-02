@@ -56,3 +56,12 @@ select:not([multiple]) {
 }
 select:not(:disabled) { cursor: pointer; }
 select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* A gentle one-two-three loading sequence; reduced-motion users see steady dots. */
+@keyframes loading-dot-one { 0%, 85%, 100% { opacity: 0; } 10%, 75% { opacity: 1; } }
+@keyframes loading-dot-two { 0%, 20%, 85%, 100% { opacity: 0; } 30%, 75% { opacity: 1; } }
+@keyframes loading-dot-three { 0%, 40%, 85%, 100% { opacity: 0; } 50%, 75% { opacity: 1; } }
+.loading-dot-one { animation: loading-dot-one 1.5s infinite; }
+.loading-dot-two { animation: loading-dot-two 1.5s infinite; }
+.loading-dot-three { animation: loading-dot-three 1.5s infinite; }
+@media (prefers-reduced-motion: reduce) { .loading-dot-one, .loading-dot-two, .loading-dot-three { animation: none; opacity: 1; } }

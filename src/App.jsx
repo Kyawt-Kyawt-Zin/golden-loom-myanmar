@@ -58,7 +58,9 @@ function App() {
   }, [session]);
 
   useEffect(() => {
-    refreshCartItemCount();
+    let active = true;
+    Promise.resolve().then(() => { if (active) refreshCartItemCount(); });
+    return () => { active = false; };
   }, [refreshCartItemCount]);
 
   const handleCartChanged = useCallback((updatedCart) => {

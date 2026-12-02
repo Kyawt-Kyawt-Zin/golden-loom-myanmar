@@ -1,3 +1,4 @@
+import LoadingState from "../components/LoadingState.jsx";
 import RequiredMark from "../components/RequiredMark.jsx";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronDown, ArrowLeft, Check, ShoppingBag } from "lucide-react";
@@ -83,7 +84,6 @@ export default function CheckoutPage({ session, onCartChanged }) {
 
   useEffect(() => {
     if (!stockDraft) return undefined;
-    setStockSeconds(Number(stockDraft.seconds_remaining || 0));
     const interval = window.setInterval(() => setStockSeconds((seconds) => Math.max(0, seconds - 1)), 1000);
     return () => window.clearInterval(interval);
   }, [stockDraft]);
@@ -155,7 +155,9 @@ export default function CheckoutPage({ session, onCartChanged }) {
   }, [session]);
 
   useEffect(() => {
-    loadCheckoutData();
+    let active = true;
+    Promise.resolve().then(() => { if (active) loadCheckoutData(); });
+    return () => { active = false; };
   }, [loadCheckoutData]);
 
   const cartHasInStock = cartData.items.some(
@@ -294,6 +296,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
         const draft = await prepareInStockPaymentDraft(session.token, checkoutData);
         localStorage.setItem(`in-stock-checkout-${session.user.id}`, draft.id);
         setStockSeconds(Number(draft.seconds_remaining || 0));
+        setStockSeconds(Number(draft.seconds_remaining || 0));
         setStockDraft(draft);
         setBankAccounts(await getActiveBankAccounts());
         return;
@@ -378,7 +381,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
   if (isLoading) {
     return (
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-        <div className="h-72 animate-pulse rounded-3xl bg-[var(--surface-muted)]" />
+        <LoadingState label="Loading checkout" />
       </main>
     );
   }
@@ -392,7 +395,7 @@ export default function CheckoutPage({ session, onCartChanged }) {
         <p className="mt-3 font-bold text-[var(--brand)]">Hold remaining: {Math.floor(stockSeconds / 60)} min {String(stockSeconds % 60).padStart(2, "0")} sec</p>
         <div className="mt-5 rounded-xl bg-[var(--surface-muted)] p-4">{stockDraft.items.map((item,index)=><p key={index}>{item.product_name} · {item.color} · {item.size} × {item.quantity}</p>)}<p className="mt-3 font-bold">Total: {formatMoney(stockDraft.total_amount)}</p></div>
         {bankAccounts.length ? <div className="mt-5 space-y-3">{bankAccounts.map(account=><div key={account.id} className="rounded-xl border border-[var(--border)] p-4"><p className="font-bold">{account.label}</p><p>{account.bank_name} · {account.account_holder}</p><p className="font-mono font-bold">{account.account_number}</p></div>)}</div> : <p className="mt-4">Bank details are unavailable. Contact the shop before transferring.</p>}
-        {bankAccounts.length > 0 && <div className="mt-5"><DepositProofUpload kind="payment" amount={stockDraft.total_amount} session={session} onSubmitProof={(details)=>submitInStockDraftReceipt(session.token,stockDraft.id,details)} onSubmitted={async (result)=>{localStorage.removeItem(`in-stock-checkout-${session.user.id}`);setStockReceiptSubmitted(true);setStockDraft(null);setCheckoutResult(result);try{const cart=await getMyCart(session.token);setCartData(cart);onCartChanged?.(cart);}catch{}}}/></div>}
+        {bankAccounts.length > 0 && <div className="mt-5"><DepositProofUpload kind="payment" amount={stockDraft.total_amount} session={session} onSubmitProof={(details)=>submitInStockDraftReceipt(session.token,stockDraft.id,details)} onSubmitted={async (result)=>{localStorage.removeItem(`in-stock-checkout-${session.user.id}`);setStockReceiptSubmitted(true);setStockDraft(null);setCheckoutResult(result);try{const cart=await getMyCart(session.token);setCartData(cart);onCartChanged?.(cart);}catch{ /* Receipt is saved even if the cart refresh fails. */ }}}/></div>}
         <div className="mt-5 rounded-xl border border-[var(--border)] p-4"><p className="text-sm">Cancel this checkout only if you have not transferred the payment.</p><label className="mt-3 flex gap-2 text-sm"><input type="checkbox" checked={draftCancelAcknowledged} onChange={event=>setDraftCancelAcknowledged(event.target.checked)}/>I have not transferred payment.</label>{draftCancelError && <p role="alert" className="mt-2 text-rose-700">{draftCancelError}</p>}<button type="button" disabled={!draftCancelAcknowledged||draftCancelling} className="mt-3 font-semibold underline disabled:opacity-50" onClick={async()=>{setDraftCancelling(true);setDraftCancelError("");try{await cancelInStockPaymentDraft(session.token,stockDraft.id);localStorage.removeItem(`in-stock-checkout-${session.user.id}`);setStockDraft(null);setDraftCancelAcknowledged(false);}catch(error){setDraftCancelError(error.message||"Contact the shop for help.");}finally{setDraftCancelling(false);}}}>Cancel checkout and release hold</button></div>
       </>}
       <Link className="mt-6 inline-flex font-semibold text-[var(--brand)] underline" to="/shop">Continue shopping</Link>

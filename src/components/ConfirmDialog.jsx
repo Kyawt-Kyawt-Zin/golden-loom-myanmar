@@ -1,6 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-const ConfirmContext = createContext(null);
-export function useConfirm() { return useContext(ConfirmContext); }
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ConfirmContext } from "./confirm-context.js";
 export function ConfirmProvider({ children }) {
   const [message, setMessage] = useState(null);
   const dialog = useRef(null);

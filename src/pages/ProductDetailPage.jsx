@@ -1,3 +1,5 @@
+import LoadingState from "../components/LoadingState.jsx";
+import LoadableImage from "../components/LoadableImage.jsx";
 import {
   ShoppingBag,
   Check,
@@ -7,7 +9,7 @@ import {
   Plus,
   ArrowLeft,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   addItemToCart,
@@ -66,18 +68,18 @@ export default function ProductDetailPage({ session, onCartChanged }) {
   const [cartReloadKey, setCartReloadKey] = useState(0);
   const cartRequestVersion = useRef(0);
   const currentCustomerId = useRef(session?.user?.id);
-  currentCustomerId.current = session?.user?.id;
+  useLayoutEffect(() => { currentCustomerId.current = session?.user?.id; }, [session?.user?.id]);
 
   useEffect(() => {
     const version = ++cartRequestVersion.current;
     let active = true;
+    Promise.resolve().then(() => {
+    if (!active) return;
     if (!session?.token) {
       setCartData(null);
       setCartLoadError("");
       setIsCartLoading(false);
-      return () => {
-        active = false;
-      };
+      return;
     }
 
     setIsCartLoading(true);
@@ -95,6 +97,7 @@ export default function ProductDetailPage({ session, onCartChanged }) {
         if (active && version === cartRequestVersion.current)
           setIsCartLoading(false);
       });
+    });
     return () => {
       active = false;
     };
@@ -172,11 +175,11 @@ export default function ProductDetailPage({ session, onCartChanged }) {
     selectedVariant?.fulfillment_type === "in_stock" &&
     selectedQuantity >= Number(selectedVariant.stock_quantity);
 
-  useEffect(() => {
+  const resetSelectionFeedback = () => {
     setCartMessage("");
     setCartErrorMessage("");
     setPendingSelection(null);
-  }, [selectedVariant?.id]);
+  };
 
   const selectedImage = useMemo(() => {
     const images = catalogProduct?.images || [];
@@ -199,6 +202,7 @@ export default function ProductDetailPage({ session, onCartChanged }) {
     isVariantOutOfStock(selectedImageVariant);
 
   const handleColorSelection = (color) => {
+    resetSelectionFeedback();
     const linkedImage = catalogProduct?.images.find((image) =>
       variants.some(
         (variant) =>
@@ -216,6 +220,7 @@ export default function ProductDetailPage({ session, onCartChanged }) {
   };
 
   const handleSizeSelection = (size) => {
+    resetSelectionFeedback();
     const exactVariant = variants.find(
       (variant) => variant.color === selectedColor && variant.size === size,
     );
@@ -238,6 +243,7 @@ export default function ProductDetailPage({ session, onCartChanged }) {
     setSelectedImageId(image.id);
 
     if (linkedVariant) {
+      resetSelectionFeedback();
       setSelectedColor(linkedVariant.color);
       setSelectedSize("");
     }
@@ -319,14 +325,7 @@ export default function ProductDetailPage({ session, onCartChanged }) {
   if (isLoading) {
     return (
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid animate-pulse gap-8 lg:grid-cols-2">
-          <div className="aspect-square rounded-3xl bg-[var(--surface-muted)]" />
-          <div className="space-y-5">
-            <div className="h-5 w-32 rounded bg-[var(--surface-muted)]" />
-            <div className="h-12 w-3/4 rounded bg-[var(--surface-muted)]" />
-            <div className="h-24 rounded bg-[var(--surface-muted)]" />
-          </div>
-        </div>
+        <LoadingState label="Loading sweater details" />
       </main>
     );
   }
@@ -371,11 +370,7 @@ export default function ProductDetailPage({ session, onCartChanged }) {
         <div className="min-w-0">
           <div className="aspect-square overflow-hidden rounded-3xl bg-[var(--surface-muted)]">
             {selectedImageUrl ? (
-              <img
-                alt={selectedImage?.alt_text || product.name}
-                className="h-full w-full object-cover"
-                src={selectedImageUrl}
-              />
+              <LoadableImage alt={selectedImage?.alt_text || product.name} className="h-full w-full" imageClassName="object-cover" src={selectedImageUrl} />
             ) : (
               <div className="flex h-full items-center justify-center text-sm font-medium text-[var(--text-muted)]">
                 Image coming soon

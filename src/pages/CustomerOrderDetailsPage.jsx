@@ -1,3 +1,4 @@
+import LoadingState from "../components/LoadingState.jsx";
 import { ListPagination } from "../components/ListPagination.jsx";
 import { useListPagination } from "../components/useListPagination.js";
 import {
@@ -41,6 +42,11 @@ export default function CustomerOrderDetailPage({ session }) {
   const { orderId } = useParams();
   const location = useLocation();
   const [orderDetails, setOrderDetails] = useState(null);
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setCurrentTime(Date.now()), 60000);
+    return () => window.clearInterval(timer);
+  }, []);
   const itemPages = useListPagination(orderDetails?.items || []);
   const [bankAccounts, setBankAccounts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -139,7 +145,7 @@ export default function CustomerOrderDetailPage({ session }) {
   if (isLoading) {
     return (
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-        <div className="h-80 animate-pulse rounded-3xl bg-[var(--surface-muted)]" />
+        <LoadingState label="Loading order details" />
       </main>
     );
   }
@@ -173,7 +179,7 @@ export default function CustomerOrderDetailPage({ session }) {
 
   const { order, payments } = orderDetails;
   const cancellation = requests.find((request) => request.order_number === order.order_number && request.request_type === "cancel_order");
-  const latePreorder = order.fulfillment_type === "preorder" && order.cancellation_deadline && Date.now() > new Date(order.cancellation_deadline).getTime();
+  const latePreorder = order.fulfillment_type === "preorder" && order.cancellation_deadline && currentTime > new Date(order.cancellation_deadline).getTime();
   const submitCancellation = async (event) => {
     event.preventDefault();
     setCancelSaving(true);

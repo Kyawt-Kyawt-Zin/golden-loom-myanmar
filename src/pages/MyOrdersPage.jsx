@@ -1,7 +1,8 @@
+import LoadingState from "../components/LoadingState.jsx";
 import { ListPagination } from "../components/ListPagination.jsx";
 import { useListPagination } from "../components/useListPagination.js";
 import { ArrowRight, Package, ReceiptText } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getMyOrders } from "../services/api.js";
 
@@ -87,7 +88,7 @@ export default function MyOrdersPage({ session }) {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const loadOrders = async () => {
+  const loadOrders = useCallback(async () => {
     if (!session) {
       setIsLoading(false);
       return;
@@ -104,11 +105,13 @@ export default function MyOrdersPage({ session }) {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [session]);
 
   useEffect(() => {
-    loadOrders();
-  }, [session]);
+    let active = true;
+    Promise.resolve().then(() => { if (active) loadOrders(); });
+    return () => { active = false; };
+  }, [loadOrders]);
 
   const pagination = useListPagination(orders);
 
@@ -157,7 +160,7 @@ export default function MyOrdersPage({ session }) {
       </div>
 
       {isLoading ? (
-        <div className="mt-8 h-52 animate-pulse rounded-3xl bg-[var(--surface-muted)]" />
+        <LoadingState label="Loading your orders" />
       ) : errorMessage ? (
         <section className="mt-8 rounded-3xl border border-rose-200 bg-rose-50 p-6 text-rose-800">
           <p className="font-semibold">{errorMessage}</p>
