@@ -1,3 +1,4 @@
+import RequiredMark from "../components/RequiredMark.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import { ListPagination } from "../components/ListPagination.jsx";
 import { useListPagination } from "../components/useListPagination.js";
@@ -268,12 +269,12 @@ export default function CustomerOrderDetailPage({ session }) {
               ) : (
                 <form className="mt-4 space-y-3" onSubmit={handlePickupSubmit}>
                   <p>Choose a future pickup time within seven days, between 9:00 AM and 3:00 PM Dubai time.</p>
-                  <label className="block">Pickup date<input className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3" type="date" min={order.pickup_window.minDate} max={order.pickup_window.maxDate} value={pickupDate} onChange={(e) => setPickupDate(e.target.value)} required /></label>
+                  <label className="block">Pickup date <RequiredMark /><input className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3" type="date" min={order.pickup_window.minDate} max={order.pickup_window.maxDate} value={pickupDate} onChange={(e) => setPickupDate(e.target.value)} required /></label>
                   <fieldset>
                     <legend className="font-semibold">Pickup time</legend>
                     <p className="mt-1">Pickup hours: 9:00 AM–3:00 PM Dubai time.</p>
                     <div className="mt-2 flex items-end gap-3">
-                      <label className="flex-1">Hour<span className="relative mt-1 block"><select className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 appearance-none pr-10" value={pickupHour} onChange={(e) => { setPickupHour(e.target.value); if (e.target.value === "15") setPickupMinute("00"); }} required><option value="">Choose hour</option>{[9, 10, 11, 12, 13, 14, 15].map((hour) => <option value={String(hour).padStart(2, "0")} key={hour}>{hour > 12 ? hour - 12 : hour} {hour < 12 ? "AM" : "PM"}</option>)}</select><ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--brand)]" size={18} /></span></label>
+                      <label className="flex-1">Hour <RequiredMark /><span className="relative mt-1 block"><select className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 appearance-none pr-10" value={pickupHour} onChange={(e) => { setPickupHour(e.target.value); if (e.target.value === "15") setPickupMinute("00"); }} required><option value="">Choose hour</option>{[9, 10, 11, 12, 13, 14, 15].map((hour) => <option value={String(hour).padStart(2, "0")} key={hour}>{hour > 12 ? hour - 12 : hour} {hour < 12 ? "AM" : "PM"}</option>)}</select><ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--brand)]" size={18} /></span></label>
                       <span className="pb-3 font-bold">:</span>
                       <label className="flex-1">Minute<span className="relative mt-1 block"><select className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 appearance-none pr-10" value={pickupMinute} onChange={(e) => setPickupMinute(e.target.value)}>{Array.from({ length: pickupHour === "15" ? 1 : 60 }, (_, minute) => <option value={String(minute).padStart(2, "0")} key={minute}>{String(minute).padStart(2, "0")}</option>)}</select><ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--brand)]" size={18} /></span></label>
                     </div>

@@ -240,7 +240,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
             {editingProfile ? (
               <form onSubmit={handleProfileSave} className="mt-5 space-y-4" aria-label="Edit profile">
                 <label className="block text-sm font-semibold text-[var(--text-main)]">
-                  Full name
+                  Full name <RequiredMark />
                   <input className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-[var(--text-main)]" autoComplete="name" maxLength={100} required value={profileForm.fullName} onChange={(event) => setProfileForm((current) => ({ ...current, fullName: event.target.value }))} />
                 </label>
                 <label className="block text-sm font-semibold text-[var(--text-main)]">
