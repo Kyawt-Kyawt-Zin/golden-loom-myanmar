@@ -91,6 +91,8 @@ const request = async (path, options = {}) => {
   return result?.data;
 };
 
+export const getFeaturedProducts = async (featured) => request(`/catalog/products?${new URLSearchParams({page:"1",limit:featured === "popular" ? "5" : "20",featured}).toString()}`);
+
 export const getCatalogProducts = async ({
   page = 1,
   limit = 12,

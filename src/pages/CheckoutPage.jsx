@@ -647,7 +647,6 @@ export default function CheckoutPage({ session, onCartChanged }) {
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-sm font-bold text-[var(--brand)]">
                 1
               </span>
-              <p className="mt-4 text-sm text-[var(--text-muted)]"><RequiredMark /> Required fields</p>
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-semibold text-[var(--text-main)]">
                   Recipient name <RequiredMark />

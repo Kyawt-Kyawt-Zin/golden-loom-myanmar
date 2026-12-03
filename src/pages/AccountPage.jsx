@@ -426,7 +426,6 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
         </div>
 
         <form className="mt-7 space-y-5" onSubmit={handleSubmit} noValidate>
-          <p className="text-sm text-[var(--text-muted)]"><RequiredMark /> Required fields</p>
           {isRegistering && (
             <>
               <label

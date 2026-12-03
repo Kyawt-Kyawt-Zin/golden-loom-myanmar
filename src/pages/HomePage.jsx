@@ -1,93 +1,21 @@
-import { ArrowRight, PackageCheck, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
+import { getCatalogImageUrl, getFeaturedProducts } from "../services/api.js";
+import LoadableImage from "../components/LoadableImage.jsx";
+import LoadingState from "../components/LoadingState.jsx";
 import sweaterCollection from "../assets/sweater-collection.jpg";
 
+function Collection({title, eyebrow, items, isNew = false}) {
+  const track = useRef(null);
+  if (!items.length) return null;
+  return <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" aria-label={title}>
+    <div className="mb-5 flex items-end justify-between gap-4"><div><p className="text-xs font-bold tracking-[0.16em] text-[var(--accent)]">{eyebrow}</p><h2 className="mt-2 text-2xl font-bold text-[var(--brand)] sm:text-3xl">{title}</h2></div><div className="flex gap-2"><button type="button" aria-label={`Scroll ${title} left`} onClick={()=>track.current?.scrollBy({left:-300,behavior:"smooth"})} className="rounded-full border border-[var(--border)] bg-[var(--surface)] p-2 text-[var(--brand)]"><ChevronLeft size={20}/></button><button type="button" aria-label={`Scroll ${title} right`} onClick={()=>track.current?.scrollBy({left:300,behavior:"smooth"})} className="rounded-full border border-[var(--border)] bg-[var(--surface)] p-2 text-[var(--brand)]"><ChevronRight size={20}/></button></div></div>
+    <div ref={track} className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">{items.map(product=><article key={product.id} className="w-56 shrink-0 snap-start overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm sm:w-64"><div className="relative aspect-[4/3] bg-[var(--surface-muted)]">{isNew && <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-black px-2 py-1 text-[10px] font-bold uppercase text-white"><Sparkles size={10}/> New</span>}{product.primary_image_path ? <LoadableImage src={getCatalogImageUrl(product.primary_image_path)} alt={product.name} className="h-full w-full" imageClassName="object-cover" loading="lazy"/> : <div className="flex h-full items-center justify-center text-sm text-[var(--text-muted)]">Image coming soon</div>}</div><div className="p-4"><p className="text-xs font-semibold text-[var(--accent)]">{product.category_name}</p><h3 className="mt-1 font-bold text-[var(--brand)]">{product.name}</h3><p className="mt-2 text-sm text-[var(--text-muted)]">{product.starting_price == null ? "Currently unavailable" : `From AED ${Number(product.starting_price).toFixed(2)}`}</p><Link className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[var(--brand)]" to={`/shop/${product.slug}`}>View sweater <ArrowRight size={15}/></Link></div></article>)}</div>
+  </section>;
+}
 export default function HomePage() {
-  return (
-    <main>
-      <section className="border-b border-[var(--border)]">
-        <div className="mx-auto grid max-w-7xl gap-7 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-14 lg:px-8 lg:py-14">
-          <div className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-muted)] shadow-sm lg:order-2">
-            <img src={sweaterCollection} alt="A collection of colourful Golden Loom Myanmar sweaters" className="aspect-[4/3] w-full object-cover object-top lg:aspect-square" fetchPriority="high" />
-          </div>
-          <div className="flex flex-col justify-center lg:order-1">
-            <p className="mb-3 text-xs font-bold tracking-[0.15em] text-[var(--accent)] sm:text-sm">
-              MADE IN MYANMAR · DELIVERED IN DUBAI
-            </p>
-            <h1 className="max-w-xl text-3xl font-bold leading-tight text-[var(--brand)] sm:text-5xl">
-              Find your next favourite sweater.
-            </h1>
-            <p className="mt-4 max-w-lg leading-7 text-[var(--text-muted)]">
-              Explore our collection, ready in Dubai or available to preorder.
-            </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link
-                to="/shop"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--brand)] px-6 py-3 font-semibold text-[var(--on-brand)] transition hover:bg-[var(--brand-strong)]"
-              >
-                Shop sweaters
-                <ArrowRight size={18} />
-              </Link>
-
-              <Link
-                to="/about"
-                className="inline-flex items-center justify-center rounded-full border border-[var(--brand)] px-6 py-3 font-semibold text-[var(--brand)] transition hover:bg-[var(--surface-muted)]"
-              >
-                How preorder works
-              </Link>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="mb-8 max-w-2xl">
-          <p className="text-sm font-bold tracking-[0.16em] text-[var(--accent)]">
-            SIMPLE SHOPPING
-          </p>
-
-          <h2 className="mt-2 text-3xl font-bold text-[var(--brand)]">
-            Choose the option that suits you
-          </h2>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-2">
-          <article className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6">
-            <PackageCheck
-              size={28}
-              className="text-[var(--accent)]"
-              aria-hidden="true"
-            />
-
-            <h3 className="mt-5 text-xl font-bold text-[var(--brand)]">
-              In-stock delivery
-            </h3>
-
-            <p className="mt-2 leading-7 text-[var(--text-muted)]">
-              Choose standard delivery, quick delivery, or a pickup time slot in
-              Dubai. Cash on delivery is available for in-stock sweaters.
-            </p>
-          </article>
-
-          <article className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6">
-            <Sparkles
-              size={28}
-              className="text-[var(--accent)]"
-              aria-hidden="true"
-            />
-
-            <h3 className="mt-5 text-xl font-bold text-[var(--brand)]">
-              Preorder from Myanmar
-            </h3>
-
-            <p className="mt-2 leading-7 text-[var(--text-muted)]">
-              Reserve selected designs with a 20% deposit. We will clearly show
-              the preorder lead time before you confirm your order.
-            </p>
-          </article>
-        </div>
-      </section>
-    </main>
-  );
+  const [collections,setCollections]=useState({new:[],popular:[]}); const [error,setError]=useState(false); const [loading,setLoading]=useState(true); const [retry,setRetry]=useState(0);
+  useEffect(()=>{let active=true;Promise.allSettled([getFeaturedProducts("new"),getFeaturedProducts("popular")]).then(([recent,popular])=>{if(active){setCollections({new:recent.status === "fulfilled" ? recent.value.items || [] : [],popular:popular.status === "fulfilled" ? popular.value.items || [] : []});setError(recent.status === "rejected" || popular.status === "rejected");setLoading(false);}});return()=>{active=false;};},[retry]);
+  return <main><section className="border-b border-[var(--border)]"><div className="mx-auto grid max-w-7xl gap-7 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-14 lg:px-8 lg:py-14"><div className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-muted)] shadow-sm lg:order-2"><img src={sweaterCollection} alt="A collection of colourful Golden Loom Myanmar sweaters" className="aspect-[4/3] w-full object-cover object-top lg:aspect-square" fetchPriority="high"/></div><div className="flex flex-col justify-center lg:order-1"><p className="mb-3 text-xs font-bold tracking-[0.15em] text-[var(--accent)] sm:text-sm">MADE IN MYANMAR · DELIVERED IN DUBAI</p><h1 className="max-w-xl text-3xl font-bold leading-tight text-[var(--brand)] sm:text-5xl">Find your next favourite sweater.</h1><p className="mt-4 max-w-lg leading-7 text-[var(--text-muted)]">Explore our collection, ready in Dubai or available to preorder.</p><Link to="/shop" className="mt-6 inline-flex w-fit items-center justify-center gap-2 rounded-full bg-[var(--brand)] px-6 py-3 font-semibold text-[var(--on-brand)]">Shop sweaters <ArrowRight size={18}/></Link></div></div></section>{loading && <div className="mx-auto max-w-7xl px-4"><LoadingState label="Loading featured sweaters"/></div>}<Collection title="New arrivals" eyebrow="JUST ADDED" items={collections.new} isNew/><Collection title="Popular sweaters" eyebrow="CUSTOMER FAVOURITES" items={collections.popular}/>{error && <div className="mx-auto max-w-7xl px-4 py-5 text-sm text-[var(--text-muted)]">Featured sweaters are temporarily unavailable. <button type="button" className="font-semibold underline" onClick={()=>{setLoading(true);setRetry(value=>value+1);}}>Try again</button></div>}</main>;
 }

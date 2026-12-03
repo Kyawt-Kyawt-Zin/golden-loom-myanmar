@@ -200,7 +200,8 @@ export default function CustomerOrderDetailPage({ session }) {
   const remainingBankPayment = payments.find((payment) =>
     payment.payment_method === "bank_transfer" && ["remaining_balance", "full_payment"].includes(payment.payment_type),
   );
-  const bankPaymentReady = ["ready_for_delivery", "ready_for_pickup"].includes(order.status);
+  const preorderItemsReceived = (orderDetails.items || []).length > 0 && orderDetails.items.every(item => Number(item.preorder_received_quantity) >= Number(item.quantity));
+  const bankPaymentReady = ["ready_for_delivery", "ready_for_pickup"].includes(order.status) || (order.status === "processing" && (order.fulfillment_type === "in_stock" || (order.delivery_method !== "pickup" && preorderItemsReceived)));
 
   const isDepositPending = depositPayment?.status === "pending";
   const isDepositSubmitted = depositPayment?.status === "submitted";
@@ -370,8 +371,8 @@ export default function CustomerOrderDetailPage({ session }) {
           <p className="text-sm font-bold tracking-[0.14em] text-[var(--brand)]">BANK TRANSFER</p>
           <h2 className="mt-2 text-xl font-bold text-[var(--brand)]">{remainingBankPayment.payment_type === "remaining_balance" ? "Remaining balance" : "Order payment"}: {formatMoney(remainingBankPayment.amount)}</h2>
           {remainingBankPayment.status === "pending" && <>
-            <p className="mt-2 text-sm text-[var(--text-muted)]">Please transfer your payment and submit the receipt within 48 hours of your order being ready. If you need more time, contact the shop.</p>
-            {order.bank_payment_due_at && <p className="mt-2 text-sm font-semibold">Suggested payment deadline: {new Intl.DateTimeFormat("en-AE", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dubai" }).format(new Date(order.bank_payment_due_at))} Dubai time.</p>}
+            <p className="mt-2 text-sm text-[var(--text-muted)]">{order.fulfillment_type === "in_stock" ? (order.bank_payment_due_at ? "Please transfer your payment and submit the receipt within three days of processing. Orders without a submitted receipt will be cancelled automatically after the deadline." : "Please transfer your payment and submit the receipt.") : "Please transfer your remaining balance and submit the receipt. If you need more time, contact the shop."}</p>
+            {order.bank_payment_due_at && <p className="mt-2 text-sm font-semibold">Payment deadline: {new Intl.DateTimeFormat("en-AE", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dubai" }).format(new Date(order.bank_payment_due_at))} Dubai time.</p>}
             {bankAccounts.length ? <div className="mt-4 space-y-3">{bankAccounts.map(account => <div key={account.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"><p className="font-bold">{account.label}</p><p className="text-sm">{account.bank_name} · {account.account_holder}</p><p className="font-mono font-bold">{account.account_number}</p></div>)}</div> : <p className="mt-4">Bank details are unavailable. Please contact the shop before transferring.</p>}
             {bankAccounts.length > 0 && <div className="mt-5"><DepositProofUpload kind="payment" amount={remainingBankPayment.amount} paymentId={remainingBankPayment.id} session={session} onSubmitted={loadOrder} /></div>}
           </>}
