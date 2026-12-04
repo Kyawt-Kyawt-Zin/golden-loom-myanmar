@@ -91,7 +91,8 @@ const request = async (path, options = {}) => {
   return result?.data;
 };
 
-export const getFeaturedProducts = async (featured) => request(`/catalog/products?${new URLSearchParams({page:"1",limit:featured === "popular" ? "5" : "20",featured}).toString()}`);
+export const getPopularProducts = async () => request("/products/popular");
+export const getNewProducts = async () => request("/catalog/products?page=1&limit=20&featured=new");
 
 export const getCatalogProducts = async ({
   page = 1,
@@ -292,44 +293,105 @@ export const checkoutMyCart = async (token, checkoutData) => {
   });
 };
 
-export const getPendingPreorderDraft = (token) => request("/orders/checkout/preorder/draft", { headers: { Authorization: `Bearer ${token}` } });
-export const getPreorderDraftStatus = (token, draftId) => request(`/orders/checkout/preorder/${draftId}`, { headers: { Authorization: `Bearer ${token}` } });
-export const cancelPreorderDraft = (token, draftId) => request(`/orders/checkout/preorder/${draftId}/cancel`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ acknowledgedNoTransfer: true }) });
+export const getPendingPreorderDraft = (token) =>
+  request("/orders/checkout/preorder/draft", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+export const getPreorderDraftStatus = (token, draftId) =>
+  request(`/orders/checkout/preorder/${draftId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+export const cancelPreorderDraft = (token, draftId) =>
+  request(`/orders/checkout/preorder/${draftId}/cancel`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ acknowledgedNoTransfer: true }),
+  });
 
-export const preparePreorderCheckout = (token, checkoutData) => request("/orders/checkout/preorder/draft", {
-  method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(checkoutData),
-});
+export const preparePreorderCheckout = (token, checkoutData) =>
+  request("/orders/checkout/preorder/draft", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(checkoutData),
+  });
 
-export const submitPreorderCheckoutReceipt = async (token, draftId, { transactionReference, paymentProof }) => {
+export const submitPreorderCheckoutReceipt = async (
+  token,
+  draftId,
+  { transactionReference, paymentProof },
+) => {
   const current = await getPreorderDraftStatus(token, draftId);
   if (current.status === "completed") return current;
   const upload = await request(`/orders/checkout/preorder/${draftId}/upload`, {
-    method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ contentType: paymentProof.type }),
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ contentType: paymentProof.type }),
   });
   const form = new FormData();
-  for (const [name, value] of Object.entries(upload.fields)) form.append(name, value);
+  for (const [name, value] of Object.entries(upload.fields))
+    form.append(name, value);
   form.append("file", paymentProof);
-  const response = await fetch(upload.uploadUrl, { method: "POST", body: form });
+  const response = await fetch(upload.uploadUrl, {
+    method: "POST",
+    body: form,
+  });
   if (!response.ok) throw new Error("Receipt upload failed. Please try again.");
   return request(`/orders/checkout/preorder/${draftId}/complete`, {
-    method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ transactionReference }),
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ transactionReference }),
   });
 };
 
-export const getPendingInStockPaymentDraft = token => request("/orders/checkout/in-stock/draft", { headers: { Authorization: `Bearer ${token}` } });
-export const getInStockPaymentDraftStatus = (token, id) => request(`/orders/checkout/in-stock/${id}`, { headers: { Authorization: `Bearer ${token}` } });
-export const prepareInStockPaymentDraft = (token, data) => request("/orders/checkout/in-stock/draft", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(data) });
-export const cancelInStockPaymentDraft = (token, id) => request(`/orders/checkout/in-stock/${id}/cancel`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ acknowledgedNoTransfer: true }) });
-export const submitInStockDraftReceipt = async (token, id, { transactionReference, paymentProof }) => {
+export const getPendingInStockPaymentDraft = (token) =>
+  request("/orders/checkout/in-stock/draft", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+export const getInStockPaymentDraftStatus = (token, id) =>
+  request(`/orders/checkout/in-stock/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+export const prepareInStockPaymentDraft = (token, data) =>
+  request("/orders/checkout/in-stock/draft", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(data),
+  });
+export const cancelInStockPaymentDraft = (token, id) =>
+  request(`/orders/checkout/in-stock/${id}/cancel`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ acknowledgedNoTransfer: true }),
+  });
+export const submitInStockDraftReceipt = async (
+  token,
+  id,
+  { transactionReference, paymentProof },
+) => {
   const current = await getInStockPaymentDraftStatus(token, id);
   if (current.status === "completed") return current;
-  const upload = await request(`/orders/checkout/in-stock/${id}/upload`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ contentType: paymentProof.type }) });
+  const upload = await request(`/orders/checkout/in-stock/${id}/upload`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ contentType: paymentProof.type }),
+  });
   const form = new FormData();
-  for (const [name, value] of Object.entries(upload.fields)) form.append(name, value);
+  for (const [name, value] of Object.entries(upload.fields))
+    form.append(name, value);
   form.append("file", paymentProof);
-  const response = await fetch(upload.uploadUrl, { method: "POST", body: form });
-  if (!response.ok) throw new Error("Receipt upload failed. If you paid, contact the shop before trying again.");
-  return request(`/orders/checkout/in-stock/${id}/complete`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ transactionReference }) });
+  const response = await fetch(upload.uploadUrl, {
+    method: "POST",
+    body: form,
+  });
+  if (!response.ok)
+    throw new Error(
+      "Receipt upload failed. If you paid, contact the shop before trying again.",
+    );
+  return request(`/orders/checkout/in-stock/${id}/complete`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ transactionReference }),
+  });
 };
 
 export const getMyOrders = async (token) => {
@@ -406,7 +468,8 @@ export const submitDepositPaymentProof = async (
 ) => {
   const formData = new FormData();
 
-  if (transactionReference) formData.append("transactionReference", transactionReference);
+  if (transactionReference)
+    formData.append("transactionReference", transactionReference);
   formData.append("paymentProof", paymentProof);
 
   return request(`/payments/${paymentId}/proof`, {
@@ -483,5 +546,13 @@ export const getCatalogImageUrl = (imagePath) => {
   return `${backendBaseUrl}${imagePath}`;
 };
 
-export const requestPasswordReset = (email) => request("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) });
-export const completePasswordReset = (token, password) => request("/auth/reset-password", { method: "POST", body: JSON.stringify({ token, password }) });
+export const requestPasswordReset = (email) =>
+  request("/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+export const completePasswordReset = (token, password) =>
+  request("/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify({ token, password }),
+  });

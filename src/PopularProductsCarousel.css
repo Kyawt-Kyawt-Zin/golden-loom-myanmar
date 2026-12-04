@@ -1,0 +1,9 @@
+.popular-products-swiper {
+  --swiper-navigation-color: #d4af37;
+  --swiper-navigation-size: 28px;
+  --swiper-pagination-color: #d4af37;
+  --swiper-pagination-bullet-inactive-color: #d4af37;
+  --swiper-pagination-bullet-inactive-opacity: 0.4;
+
+  padding-bottom: 40px;
+}
