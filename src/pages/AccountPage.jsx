@@ -1,6 +1,6 @@
 import RequiredMark from "../components/RequiredMark.jsx";
 import { Eye, EyeOff, LogOut, Package, UserRound } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   deleteMyAccount,
@@ -8,6 +8,7 @@ import {
   registerCustomer,
   logoutCustomer,
   updateMyProfile,
+  getPendingInStockPaymentDraft,
 } from "../services/api.js";
 import { readCustomerSession } from "../services/customer-session.js";
 
@@ -27,6 +28,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
   const navigate = useNavigate();
   const [mode, setMode] = useState("login");
   const [form, setForm] = useState(initialForm);
+  const [missingFields, setMissingFields] = useState({});
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -34,6 +36,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteAcknowledged, setDeleteAcknowledged] = useState(false);
+  const [deleteAttempted, setDeleteAttempted] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deleted, setDeleted] = useState(false);
@@ -44,8 +47,17 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
   const [profileError, setProfileError] = useState("");
   const [profileMessage, setProfileMessage] = useState("");
   const [profileSaving, setProfileSaving] = useState(false);
+  const [profileAttempted, setProfileAttempted] = useState(false);
+  const [pendingReservation,setPendingReservation]=useState(null);
+
+  useEffect(()=>{
+    let active=true;
+    if (session?.token) getPendingInStockPaymentDraft(session.token).then(draft=>{if(active)setPendingReservation(draft);}).catch(()=>{});
+    return ()=>{active=false;};
+  },[session?.token]);
 
   const beginProfileEdit = () => {
+    setProfileAttempted(false);
     setProfileForm({ fullName: session.user.full_name || "", phone: session.user.phone || "" });
     setProfileError("");
     setProfileMessage("");
@@ -54,6 +66,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
 
   const handleProfileSave = async (event) => {
     event.preventDefault();
+    setProfileAttempted(true);
     const fullName = profileForm.fullName.trim();
     const phone = profileForm.phone.trim();
     if (!fullName || fullName.length > 100) {
@@ -108,6 +121,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
 
   const handleDeleteAccount = async (event) => {
     event.preventDefault();
+    setDeleteAttempted(true);
     if (!deleteAcknowledged || !deletePassword) return;
     setDeleting(true);
     setDeleteError("");
@@ -124,6 +138,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
   };
 
   const updateField = (field, value) => {
+    if (value.trim()) setMissingFields((current) => ({ ...current, [field]: false }));
     setForm((currentForm) => ({
       ...currentForm,
       [field]: value,
@@ -132,6 +147,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
 
   const changeMode = (nextMode) => {
     setMode(nextMode);
+    setMissingFields({});
     setErrorMessage("");
     setShowPassword(false);
     setShowConfirmPassword(false);
@@ -162,6 +178,16 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    const requiredFields = mode === "register"
+      ? ["fullName", "phone", "email", "password", "confirmPassword"]
+      : ["email", "password"];
+    const missing = Object.fromEntries(requiredFields.filter((field) => !form[field].trim()).map((field) => [field, true]));
+    setMissingFields(missing);
+    if (Object.keys(missing).length) {
+      setErrorMessage("");
+      return;
+    }
 
     const validationError = validateForm();
 
@@ -221,6 +247,8 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
           </p>
         </header>
 
+        {pendingReservation && <section className="mt-6 rounded-2xl border border-amber-300 bg-[var(--surface)] p-5"><h2 className="font-bold text-[var(--brand)]">Payment reservation awaiting receipt</h2><p className="mt-1 text-sm text-[var(--text-muted)]">Your items are reserved. Complete your bank transfer and submit the receipt.</p><Link to="/checkout" className="mt-3 inline-block font-semibold text-[var(--brand)] underline">Continue payment</Link></section>}
+
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--brand)]">
@@ -238,10 +266,11 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
 
             {profileMessage && <p role="status" className="mt-4 text-sm font-semibold text-[var(--brand)]">{profileMessage}</p>}
             {editingProfile ? (
-              <form onSubmit={handleProfileSave} className="mt-5 space-y-4" aria-label="Edit profile">
+              <form onSubmit={handleProfileSave} noValidate className="mt-5 space-y-4" aria-label="Edit profile">
                 <label className="block text-sm font-semibold text-[var(--text-main)]">
                   Full name <RequiredMark />
                   <input className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-[var(--text-main)]" autoComplete="name" maxLength={100} required value={profileForm.fullName} onChange={(event) => setProfileForm((current) => ({ ...current, fullName: event.target.value }))} />
+                  {profileAttempted && !profileForm.fullName.trim() && <span role="alert" className="mt-1 block text-sm font-normal text-red-600">Full name is required.</span>}
                 </label>
                 <label className="block text-sm font-semibold text-[var(--text-main)]">
                   Phone number <span className="font-normal text-[var(--text-muted)]">(optional)</span>
@@ -267,6 +296,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
             {showDeleteConfirmation && (
               <form
                 onSubmit={handleDeleteAccount}
+                noValidate
                 className="mt-4 space-y-3 rounded-xl border border-rose-200 p-4"
                 aria-label="Confirm account deletion"
               >
@@ -280,7 +310,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
                   cancelled.
                 </p>
                 <label className="block text-sm">
-                  Your password
+                  Your password <RequiredMark />
                   <input
                     className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3"
                     type="password"
@@ -289,6 +319,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
                     value={deletePassword}
                     onChange={(event) => setDeletePassword(event.target.value)}
                   />
+                  {deleteAttempted && !deletePassword && <span role="alert" className="mt-1 block text-red-600">Password is required.</span>}
                 </label>
                 <label className="flex gap-2 text-sm">
                   <input
@@ -301,6 +332,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
                   />
                   I understand the consequences and want to delete my account.
                 </label>
+                {deleteAttempted && !deleteAcknowledged && <p role="alert" className="text-sm text-red-600">Please confirm you understand the consequences.</p>}
                 {deleteError && (
                   <p role="alert" className="text-sm text-rose-700">
                     {deleteError}
@@ -443,6 +475,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
                   placeholder="Your full name"
                   value={form.fullName}
                 />
+                {missingFields.fullName && <span role="alert" className="mt-1 block text-sm font-normal text-red-600">Full name is required.</span>}
               </label>
 
               <label
@@ -459,6 +492,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
                   placeholder="+971501234567"
                   value={form.phone}
                 />
+                {missingFields.phone && <span role="alert" className="mt-1 block text-sm font-normal text-red-600">Phone number is required.</span>}
               </label>
             </>
           )}
@@ -477,6 +511,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
               placeholder="name@example.com"
               value={form.email}
             />
+            {missingFields.email && <span role="alert" className="mt-1 block text-sm font-normal text-red-600">Email address is required.</span>}
           </label>
 
           <label
@@ -505,6 +540,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
                 {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
               </button>
             </span>
+            {missingFields.password && <span role="alert" className="mt-1 block text-sm font-normal text-red-600">Password is required.</span>}
           </label>
 
           {!isRegistering && <Link className="inline-block text-sm font-semibold text-[var(--brand)] underline" to="/forgot-password" state={{ email: form.email.trim() }}>Forgot password?</Link>}
@@ -518,6 +554,7 @@ export default function AccountPage({ session, onSessionStart, onSessionEnd }) {
                   {showConfirmPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                 </button>
               </span>
+              {missingFields.confirmPassword && <span role="alert" className="mt-1 block text-sm font-normal text-red-600">Confirm password is required.</span>}
             </label>
           )}
           {errorMessage && (

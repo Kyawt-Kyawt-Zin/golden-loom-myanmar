@@ -14,7 +14,15 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import DepositProofUpload from "../components/DepositProofUpload.jsx";
 import VariantChangeRequest from "../components/VariantChangeRequest.jsx";
-import { getActiveBankAccounts, getMyOrderById, schedulePickup, getMyOrderChangeRequests, requestOrderCancellation } from "../services/api.js";
+import { getActiveBankAccounts, getMyOrderById, schedulePickup, getMyOrderChangeRequests, requestOrderCancellation, getRefundProof } from "../services/api.js";
+
+function RefundProofLink({token,payment}) {
+  const [url,setUrl]=useState("");
+  const [error,setError]=useState("");
+  const [loading,setLoading]=useState(false);
+  const load=async()=>{setLoading(true);setError("");try{const result=await getRefundProof(token,payment.id);setUrl(result.url);}catch(err){setError(err.message || "Unable to load refund receipt.");}finally{setLoading(false);}};
+  return <div className="mt-3 text-sm">{url ? <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--brand)] underline">Open refund receipt</a> : <button type="button" disabled={loading} onClick={load} className="font-semibold text-[var(--brand)] underline">{loading ? "Loading receipt…" : "View refund receipt"}</button>}{error && <p role="alert" className="mt-1 text-red-600">{error}</p>}</div>;
+}
 
 const formatMoney = (amount) => {
   return new Intl.NumberFormat("en-AE", {
@@ -56,16 +64,21 @@ export default function CustomerOrderDetailPage({ session }) {
   const [pickupHour, setPickupHour] = useState("");
   const [pickupMinute, setPickupMinute] = useState("00");
   const [pickupError, setPickupError] = useState("");
+  const [pickupAttempted, setPickupAttempted] = useState(false);
   const [pickupSaving, setPickupSaving] = useState(false);
   const [requests, setRequests] = useState([]);
   const [requestLoadError, setRequestLoadError] = useState("");
   const [cancelNote, setCancelNote] = useState("");
   const [acceptForfeit, setAcceptForfeit] = useState(false);
+  const [cancelAttempted, setCancelAttempted] = useState(false);
   const [cancelError, setCancelError] = useState("");
   const [cancelSaving, setCancelSaving] = useState(false);
 
   const handlePickupSubmit = async (event) => {
     event.preventDefault();
+    setPickupAttempted(true);
+    if (!pickupDate || !pickupHour) return;
+    if (pickupDate < orderDetails.order.pickup_window.minDate || pickupDate > orderDetails.order.pickup_window.maxDate) { setPickupError("Choose a date within the pickup window."); return; }
     setPickupSaving(true);
     setPickupError("");
     try {
@@ -183,6 +196,8 @@ export default function CustomerOrderDetailPage({ session }) {
   const latePreorder = order.fulfillment_type === "preorder" && order.cancellation_deadline && currentTime > new Date(order.cancellation_deadline).getTime();
   const submitCancellation = async (event) => {
     event.preventDefault();
+    setCancelAttempted(true);
+    if (latePreorder && !acceptForfeit) return;
     setCancelSaving(true);
     setCancelError("");
     try {
@@ -267,14 +282,14 @@ export default function CustomerOrderDetailPage({ session }) {
               order.pickup_window.expired || order.pickup_window.minDate > order.pickup_window.maxDate ? (
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4"><p>The pickup window has passed. If you cannot collect your order, we can discuss delivery and any applicable charge.</p><a className="mt-3 inline-flex rounded-xl bg-[var(--brand)] px-4 py-2 font-semibold text-[var(--on-brand)]" href="https://wa.me/971502560924" target="_blank" rel="noopener noreferrer">Contact us on WhatsApp</a></div>
               ) : (
-                <form className="mt-4 space-y-3" onSubmit={handlePickupSubmit}>
+                <form className="mt-4 space-y-3" onSubmit={handlePickupSubmit} noValidate>
                   <p>Choose a future pickup time within seven days, between 9:00 AM and 3:00 PM Dubai time.</p>
-                  <label className="block">Pickup date <RequiredMark /><input className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3" type="date" min={order.pickup_window.minDate} max={order.pickup_window.maxDate} value={pickupDate} onChange={(e) => setPickupDate(e.target.value)} required /></label>
+                  <label className="block">Pickup date <RequiredMark /><input className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3" type="date" min={order.pickup_window.minDate} max={order.pickup_window.maxDate} value={pickupDate} onChange={(e) => setPickupDate(e.target.value)} required />{pickupAttempted && !pickupDate && <span role="alert" className="mt-1 block text-sm text-red-600">Pickup date is required.</span>}</label>
                   <fieldset>
                     <legend className="font-semibold">Pickup time</legend>
                     <p className="mt-1">Pickup hours: 9:00 AM–3:00 PM Dubai time.</p>
                     <div className="mt-2 flex items-end gap-3">
-                      <label className="flex-1">Hour <RequiredMark /><span className="relative mt-1 block"><select className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 appearance-none pr-10" value={pickupHour} onChange={(e) => { setPickupHour(e.target.value); if (e.target.value === "15") setPickupMinute("00"); }} required><option value="">Choose hour</option>{[9, 10, 11, 12, 13, 14, 15].map((hour) => <option value={String(hour).padStart(2, "0")} key={hour}>{hour > 12 ? hour - 12 : hour} {hour < 12 ? "AM" : "PM"}</option>)}</select><ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--brand)]" size={18} /></span></label>
+                      <label className="flex-1">Hour <RequiredMark /><span className="relative mt-1 block"><select className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 appearance-none pr-10" value={pickupHour} onChange={(e) => { setPickupHour(e.target.value); if (e.target.value === "15") setPickupMinute("00"); }} required><option value="">Choose hour</option>{[9, 10, 11, 12, 13, 14, 15].map((hour) => <option value={String(hour).padStart(2, "0")} key={hour}>{hour > 12 ? hour - 12 : hour} {hour < 12 ? "AM" : "PM"}</option>)}</select><ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--brand)]" size={18} /></span>{pickupAttempted && !pickupHour && <span role="alert" className="mt-1 block text-sm text-red-600">Pickup hour is required.</span>}</label>
                       <span className="pb-3 font-bold">:</span>
                       <label className="flex-1">Minute<span className="relative mt-1 block"><select className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 appearance-none pr-10" value={pickupMinute} onChange={(e) => setPickupMinute(e.target.value)}>{Array.from({ length: pickupHour === "15" ? 1 : 60 }, (_, minute) => <option value={String(minute).padStart(2, "0")} key={minute}>{String(minute).padStart(2, "0")}</option>)}</select><ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--brand)]" size={18} /></span></label>
                     </div>
@@ -350,17 +365,19 @@ export default function CustomerOrderDetailPage({ session }) {
           ))}
         </dl>
         {depositPayment && depositPayment.status !== "confirmed" && <p className="mt-3 text-xs text-[var(--text-muted)]">The balance shown assumes the deposit is confirmed.</p>}
+        {(orderDetails.payments || []).filter(payment=>payment.status === "refunded" && Number(payment.has_refund_proof)).map(payment=><RefundProofLink key={payment.id} token={session.token} payment={payment} />)}
       </section>
       <section id="cancellation" className="mt-5 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm">
         <h2 className="text-lg font-bold text-[var(--brand)]">Cancellation request</h2>
         {requestLoadError ? <p className="mt-3 text-sm text-rose-700">{requestLoadError}</p> : cancellation && cancellation.status === "pending" ? (
           <p className="mt-3 text-sm">Your cancellation request is awaiting approval. Your order is not cancelled yet.</p>
         ) : ["pending", "confirmed"].includes(order.status) ? (
-          <form className="mt-3 space-y-3" onSubmit={submitCancellation}>
+          <form className="mt-3 space-y-3" onSubmit={submitCancellation} noValidate>
             {cancellation?.staff_note && <p className="text-sm">Previous request: {cancellation.staff_note}</p>}
             <p className="text-sm">Send a cancellation request. Your order remains active until the request is approved.</p>
             <label className="block text-sm">Reason (optional)<textarea className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3" maxLength={500} value={cancelNote} onChange={(e) => setCancelNote(e.target.value)} /></label>
-            {latePreorder && <label className="flex gap-2 text-sm"><input type="checkbox" checked={acceptForfeit} onChange={(e) => setAcceptForfeit(e.target.checked)} required />The seven-day cancellation period has ended. I understand the deposit is non-refundable.</label>}
+            {latePreorder && <label className="flex gap-2 text-sm"><input type="checkbox" checked={acceptForfeit} onChange={(e) => setAcceptForfeit(e.target.checked)} required />The seven-day cancellation period has ended. I understand the deposit is non-refundable. <RequiredMark /></label>}
+            {latePreorder && cancelAttempted && !acceptForfeit && <p role="alert" className="text-sm text-red-600">Please acknowledge this before requesting cancellation.</p>}
             {cancelError && <p role="alert" className="text-sm text-rose-700">{cancelError}</p>}
             <button type="submit" disabled={cancelSaving} className="rounded-xl border border-rose-700 px-4 py-2 text-sm font-semibold text-rose-700 disabled:opacity-60">{cancelSaving ? "Sending…" : "Request cancellation"}</button>
           </form>
@@ -372,7 +389,7 @@ export default function CustomerOrderDetailPage({ session }) {
           <p className="text-sm font-bold tracking-[0.14em] text-[var(--brand)]">BANK TRANSFER</p>
           <h2 className="mt-2 text-xl font-bold text-[var(--brand)]">{remainingBankPayment.payment_type === "remaining_balance" ? "Remaining balance" : "Order payment"}: {formatMoney(remainingBankPayment.amount)}</h2>
           {remainingBankPayment.status === "pending" && <>
-            <p className="mt-2 text-sm text-[var(--text-muted)]">{order.fulfillment_type === "in_stock" ? (order.bank_payment_due_at ? "Please transfer your payment and submit the receipt within three days of processing. Orders without a submitted receipt will be cancelled automatically after the deadline." : "Please transfer your payment and submit the receipt.") : "Please transfer your remaining balance and submit the receipt. If you need more time, contact the shop."}</p>
+            <p className="mt-2 text-sm text-[var(--text-muted)]">{order.fulfillment_type === "in_stock" ? "Please transfer your payment and submit the receipt. If you need help, contact the shop." : "Please transfer your remaining balance and submit the receipt. If you need more time, contact the shop."}</p>
             {order.bank_payment_due_at && <p className="mt-2 text-sm font-semibold">Payment deadline: {new Intl.DateTimeFormat("en-AE", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dubai" }).format(new Date(order.bank_payment_due_at))} Dubai time.</p>}
             {bankAccounts.length ? <div className="mt-4 space-y-3">{bankAccounts.map(account => <div key={account.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"><p className="font-bold">{account.label}</p><p className="text-sm">{account.bank_name} · {account.account_holder}</p><p className="font-mono font-bold">{account.account_number}</p></div>)}</div> : <p className="mt-4">Bank details are unavailable. Please contact the shop before transferring.</p>}
             {bankAccounts.length > 0 && <div className="mt-5"><DepositProofUpload kind="payment" amount={remainingBankPayment.amount} paymentId={remainingBankPayment.id} session={session} onSubmitted={loadOrder} /></div>}

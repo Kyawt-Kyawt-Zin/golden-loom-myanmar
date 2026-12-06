@@ -155,12 +155,6 @@ export default function DepositProofUpload({
         screenshot for confirmation.
       </p>
 
-      {errorMessage && (
-        <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">
-          {errorMessage}
-        </p>
-      )}
-
       <label className="mt-4 block text-sm font-semibold text-[var(--text-main)]">
         Payment screenshot <RequiredMark />
         <span className="mt-2 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text-muted)]">
@@ -185,6 +179,7 @@ export default function DepositProofUpload({
           />
         </span>
       </label>
+      {errorMessage && <p role="alert" className="mt-1 text-sm text-red-600">{errorMessage}</p>}
 
       {previewUrl && (
         <img

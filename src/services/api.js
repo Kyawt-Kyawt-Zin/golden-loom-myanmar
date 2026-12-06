@@ -92,6 +92,7 @@ const request = async (path, options = {}) => {
 };
 
 export const getPopularProducts = async () => request("/products/popular");
+export const getRefundProof = (token, paymentId) => request(`/payments/${paymentId}/refund-proof`, {headers:{Authorization:`Bearer ${token}`}});
 export const getNewProducts = async () => request("/catalog/products?page=1&limit=20&featured=new");
 
 export const getCatalogProducts = async ({
