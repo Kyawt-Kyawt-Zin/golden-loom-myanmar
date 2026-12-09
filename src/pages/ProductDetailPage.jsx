@@ -302,9 +302,9 @@ export default function ProductDetailPage({ session, onCartChanged }) {
         <ArrowLeft aria-hidden="true" size={17} /> Back to sweaters
       </Link>
 
-      <section className="product-detail-layout mt-6 grid min-w-0 grid-cols-1 gap-8 rounded-[2rem] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8 lg:grid-cols-2 lg:p-10">
+      <section className="product-detail-layout mt-6 grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
         <div className="product-detail-gallery min-w-0">
-          <div className="product-detail-image overflow-hidden bg-[var(--surface-muted)]">
+          <div className="product-detail-image overflow-hidden">
             {selectedImageUrl ? (
               <LoadableImage alt={selectedImage?.alt_text || product.name} className="h-full w-full" imageClassName="object-contain" src={selectedImageUrl} />
             ) : (

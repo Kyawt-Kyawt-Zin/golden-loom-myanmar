@@ -1,6 +1,6 @@
 /* Product photography stays uncropped, including the logo in the artwork. */
 .product-detail-layout { align-items: start; }
-.product-detail-image { height: min(66svh, 660px); min-height: 260px; border-radius: 5px; }
+.product-detail-image { height: min(66svh, 660px); min-height: 260px; border-radius: 0; background: transparent; }
 .product-detail-image img { object-fit: contain; }
 .boutique-product-image, .boutique-catalog-card > div:first-child { aspect-ratio: 1; }
 .boutique-product-image img, .boutique-catalog-card > div:first-child img { object-fit: contain; }

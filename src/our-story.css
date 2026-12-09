@@ -1,0 +1,51 @@
+.our-story { width: min(1280px, 100%); margin: 0 auto; padding: 52px 5% 0; }
+.our-story-hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 7%; padding-bottom: 65px; }
+.our-story-intro .boutique-eyebrow { line-height: 1.8; }
+main.our-story h1 { font-size: clamp(42px, 4.5vw, 65px); line-height: 1.08; margin: 23px 0; }
+.our-story h1 em { font-weight: 400; color: var(--accent); }
+.our-story-intro > p:not(.boutique-eyebrow) { max-width: 440px; font-size: 14px; line-height: 1.9; color: var(--text-muted); }
+.our-story-intro > p.our-story-lead { font-size: 18px; line-height: 1.6; color: var(--brand); margin-bottom: 18px; }
+.our-story-intro .boutique-text-link { margin-top: 27px; }
+.our-story-photo { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; }
+.our-story-photo > img { display: block; height: 100%; width: 100%; object-fit: cover; }
+.our-story-photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 38px 22px 20px; display: flex; justify-content: space-between; gap: 15px; background: linear-gradient(transparent,#102d23cc); color: #fff8e8; font-size: 9px; letter-spacing: .06em; }
+.our-story-connection { border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 7%; padding: 62px 0; }
+.our-story h2 { font-family: Georgia, serif; color: var(--brand); font-size: clamp(30px,3vw,42px); line-height: 1.17; font-weight: 400; }
+.our-story .boutique-eyebrow + h2 { margin-top: 17px; }
+.our-story-copy p { color: var(--text-muted); font-size: 14px; line-height: 1.9; }
+.our-story-copy p + p { margin-top: 17px; }
+.our-story-values { border-top: 1px solid var(--border); padding: 58px 0 64px; }
+.our-story-values-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 35px; margin-top: 36px; }
+.our-story-values-grid article { border-top: 1px solid var(--border); padding-top: 22px; }
+.our-story-number { color: var(--accent); font-size: 10px; letter-spacing: .09em; }
+.our-story-values h3 { color: var(--brand); font-family: Georgia, serif; font-weight: 400; font-size: 24px; margin: 14px 0 12px; line-height: 1.2; }
+.our-story-values p:not(.boutique-eyebrow) { font-size: 13px; line-height: 1.9; color: var(--text-muted); }
+.our-story-shopping { border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 7%; padding: 58px 0 65px; }
+.our-story-shopping .boutique-text-link { margin-top: 25px; }
+.our-story-practical > div { display: flex; gap: 16px; padding: 19px 0; border-bottom: 1px solid var(--border); }
+.our-story-practical > div:first-child { padding-top: 0; }
+.our-story-practical svg { flex-shrink: 0; color: var(--accent); margin-top: 3px; }
+.our-story-practical p { font-size: 13px; line-height: 1.8; color: var(--text-muted); }
+.our-story-practical strong { display: block; margin-bottom: 4px; font-weight: 600; color: var(--brand); }
+.our-story-preorder { margin-top: 22px; }
+.our-story-preorder summary { cursor: pointer; font-size: 13px; color: var(--brand); font-weight: 600; line-height: 1.7; }
+.our-story-preorder summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+.our-story-preorder ol { list-style: decimal; padding-left: 20px; margin-top: 18px; color: var(--text-muted); font-size: 13px; line-height: 1.9; }
+.our-story-preorder li + li { margin-top: 10px; }
+.our-story-preorder > p { margin-top: 17px; font-size: 12px; }
+.our-story-closing { padding: 55px 20px 65px; text-align: center; border-top: 1px solid var(--border); }
+.our-story-closing .boutique-button { margin-top: 27px; }
+@media(max-width:767px) {
+ .our-story { padding: 35px 6% 0; }
+ .our-story-hero { grid-template-columns:1fr; gap:32px; padding-bottom:38px; }
+ main.our-story h1 { font-size:clamp(39px,8vw,58px); }
+ .our-story-intro > p.our-story-lead { font-size:17px; }
+ .our-story-photo { aspect-ratio: 5 / 4; }
+ .our-story-photo img { object-position:center 38%; }
+ .our-story-photo figcaption { padding:35px 15px 16px; font-size:8px; }
+ .our-story-connection,.our-story-shopping { grid-template-columns:1fr; gap:27px; padding:38px 0; }
+ .our-story-values { padding:38px 0; }
+ .our-story-values-grid { grid-template-columns:1fr; gap:26px; margin-top:27px; }
+ .our-story-values-grid article { padding-top:19px; }
+ .our-story-closing { padding:38px 0 45px; }
+}
