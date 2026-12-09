@@ -1,0 +1,17 @@
+.loom-loading-state { display:flex; align-items:center; justify-content:flex-start; gap:23px; margin:20px 0; padding:24px 0; min-width:0; color:var(--text-main,#263c32); }
+.loom-loading-copy { min-width:0; }
+.loom-loading-label { display:block; font-size:14px; font-weight:600; color:var(--brand,#183e31); line-height:1.5; }
+.loom-loading-note { display:block; margin-top:5px; font-size:12px; line-height:1.6; color:var(--text-muted,#687168); }
+.loom-yarn-loader { display:inline-block; width:145px; max-width:100%; flex-shrink:0; color:var(--brand,#183e31); line-height:0; }
+.loom-yarn-loader svg { display:block; width:100%; height:auto; overflow:visible; }
+.loom-yarn-loader--compact { width:110px; }
+.loom-yarn-ball { transform-box:fill-box; transform-origin:center; animation:loom-yarn-hop 1.65s ease-in-out infinite; }
+.loom-yarn-shadow { transform-box:fill-box; transform-origin:center; animation:loom-yarn-shadow 1.65s ease-in-out infinite; }
+.loom-knitting-needles { transform-box:fill-box; transform-origin:center; animation:loom-needles-sway 3.3s ease-in-out infinite; }
+.loom-yarn-ball--cotton,.loom-yarn-shadow--cotton { animation-delay:.18s; }
+.loom-yarn-ball--acrylic,.loom-yarn-shadow--acrylic { animation-delay:.36s; }
+@keyframes loom-yarn-hop { 0%,52%,100% { transform:translateY(0) rotate(0); } 23% { transform:translateY(-13px) rotate(-7deg); } 40% { transform:translateY(0) rotate(3deg); } }
+@keyframes loom-yarn-shadow { 0%,52%,100% { transform:scaleX(1); opacity:.1; } 23% { transform:scaleX(.65); opacity:.045; } }
+@keyframes loom-needles-sway { 0%,100% { transform:rotate(-2deg); } 50% { transform:rotate(2deg); } }
+@media(max-width:480px) { .loom-loading-state { gap:15px; }.loom-loading-state .loom-yarn-loader { width:115px; }.loom-loading-label { font-size:13px; } }
+@media(prefers-reduced-motion:reduce) { .loom-yarn-ball,.loom-yarn-shadow,.loom-knitting-needles { animation:none; } }

@@ -1,3 +1,4 @@
+import YarnLoader from "./YarnLoader.jsx";
 import { useState } from "react";
 import { ImageIcon, RefreshCw } from "lucide-react";
 
@@ -6,7 +7,7 @@ function ImageContent({ src, alt, className, imageClassName, loading, retry = tr
   const [attempt, setAttempt] = useState(0);
   return <span className={`relative block overflow-hidden ${className}`}>
     {status !== "loaded" && <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[var(--surface-muted)] text-sm text-[var(--text-muted)]" role="status">
-      <ImageIcon aria-hidden="true" size={24} className={status === "loading" ? "animate-pulse motion-reduce:animate-none" : ""} />
+      {status === "loading" ? <YarnLoader compact /> : <ImageIcon aria-hidden="true" size={24} />}
       <span>{status === "loading" ? "Loading image…" : "Image unavailable"}</span>
       {status === "error" && retry && src && <button type="button" className="inline-flex items-center gap-1 rounded-lg border border-[var(--brand)] px-3 py-1 font-semibold text-[var(--brand)]" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setStatus("loading"); setAttempt((value) => value + 1); }}><RefreshCw aria-hidden="true" size={14} /> Try again</button>}
     </span>}
