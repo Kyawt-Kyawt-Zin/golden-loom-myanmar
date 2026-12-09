@@ -2,7 +2,7 @@ import LoadingState from "../components/LoadingState.jsx";
 import RequiredMark from "../components/RequiredMark.jsx";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronDown, ArrowLeft, Check, ShoppingBag } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   checkoutMyCart,
   getActiveBankAccounts,
@@ -76,7 +76,8 @@ export default function CheckoutPage({ session, onCartChanged }) {
   const [draftCancelError, setDraftCancelError] = useState("");
   const [draftCancelAcknowledged, setDraftCancelAcknowledged] = useState(false);
   const [draftCancelling, setDraftCancelling] = useState(false);
-  const [checkoutType, setCheckoutType] = useState("");
+  const location = useLocation();
+  const [checkoutType, setCheckoutType] = useState(() => ["in_stock", "preorder"].includes(location.state?.fulfillmentType) ? location.state.fulfillmentType : "");
   const [submittedDepositIds, setSubmittedDepositIds] = useState([]);
   const [bankAccounts, setBankAccounts] = useState([]);
   const [isPreorderZonePickerOpen, setIsPreorderZonePickerOpen] =

@@ -133,7 +133,9 @@ export default function CustomerOrderDetailPage({ session }) {
 
   useEffect(() => {
     if (!isLoading && orderDetails && ["#cancellation", "#pickup", "#bank-payment"].includes(location.hash)) {
-      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      const target = document.getElementById(location.hash.slice(1));
+      if (target instanceof HTMLDetailsElement) target.open = true;
+      target?.scrollIntoView();
     }
   }, [isLoading, orderDetails, location.hash]);
 
@@ -367,22 +369,7 @@ export default function CustomerOrderDetailPage({ session }) {
         {depositPayment && depositPayment.status !== "confirmed" && <p className="mt-3 text-xs text-[var(--text-muted)]">The balance shown assumes the deposit is confirmed.</p>}
         {(orderDetails.payments || []).filter(payment=>payment.status === "refunded" && Number(payment.has_refund_proof)).map(payment=><RefundProofLink key={payment.id} token={session.token} payment={payment} />)}
       </section>
-      <section id="cancellation" className="mt-5 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm">
-        <h2 className="text-lg font-bold text-[var(--brand)]">Cancellation request</h2>
-        {requestLoadError ? <p className="mt-3 text-sm text-rose-700">{requestLoadError}</p> : cancellation && cancellation.status === "pending" ? (
-          <p className="mt-3 text-sm">Your cancellation request is awaiting approval. Your order is not cancelled yet.</p>
-        ) : ["pending", "confirmed"].includes(order.status) ? (
-          <form className="mt-3 space-y-3" onSubmit={submitCancellation} noValidate>
-            {cancellation?.staff_note && <p className="text-sm">Previous request: {cancellation.staff_note}</p>}
-            <p className="text-sm">Send a cancellation request. Your order remains active until the request is approved.</p>
-            <label className="block text-sm">Reason (optional)<textarea className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3" maxLength={500} value={cancelNote} onChange={(e) => setCancelNote(e.target.value)} /></label>
-            {latePreorder && <label className="flex gap-2 text-sm"><input type="checkbox" checked={acceptForfeit} onChange={(e) => setAcceptForfeit(e.target.checked)} required />The seven-day cancellation period has ended. I understand the deposit is non-refundable. <RequiredMark /></label>}
-            {latePreorder && cancelAttempted && !acceptForfeit && <p role="alert" className="text-sm text-red-600">Please acknowledge this before requesting cancellation.</p>}
-            {cancelError && <p role="alert" className="text-sm text-rose-700">{cancelError}</p>}
-            <button type="submit" disabled={cancelSaving} className="rounded-xl border border-rose-700 px-4 py-2 text-sm font-semibold text-rose-700 disabled:opacity-60">{cancelSaving ? "Sending…" : "Request cancellation"}</button>
-          </form>
-        ) : <p className="mt-3 text-sm">This order can no longer be cancelled online. Please contact us for help.</p>}
-      </section>
+
 
       {remainingBankPayment && bankPaymentReady && (
         <section id="bank-payment" className="mt-5 scroll-mt-32 rounded-3xl border border-[var(--border)] bg-[var(--surface-muted)] p-6">
@@ -467,6 +454,26 @@ export default function CustomerOrderDetailPage({ session }) {
             </p>
           )}
         </section>
+      )}
+      {(["pending", "confirmed"].includes(order.status) || cancellation?.status === "pending" || requestLoadError) && (
+      <details id="cancellation" className="group mt-8 scroll-mt-32 text-sm">
+        <summary className="inline-flex cursor-pointer list-none rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium text-[var(--text-muted)] transition hover:border-[var(--brand)] hover:text-[var(--brand)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand)] [&::-webkit-details-marker]:hidden">{cancellation?.status === "pending" ? "Cancellation request status" : "Request cancellation"}</summary>
+        <div className="mt-3 max-w-xl rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+        {requestLoadError ? <p className="mt-3 text-sm text-rose-700">{requestLoadError}</p> : cancellation && cancellation.status === "pending" ? (
+          <p className="mt-3 text-sm">Your cancellation request is awaiting approval. Your order is not cancelled yet.</p>
+        ) : ["pending", "confirmed"].includes(order.status) ? (
+          <form className="mt-3 space-y-3" onSubmit={submitCancellation} noValidate>
+            {cancellation?.staff_note && <p className="text-sm">Previous request: {cancellation.staff_note}</p>}
+            <p className="text-sm">Send a cancellation request. Your order remains active until the request is approved.</p>
+            <label className="block text-sm">Reason (optional)<textarea className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3" maxLength={500} value={cancelNote} onChange={(e) => setCancelNote(e.target.value)} /></label>
+            {latePreorder && <label className="flex gap-2 text-sm"><input type="checkbox" checked={acceptForfeit} onChange={(e) => setAcceptForfeit(e.target.checked)} required />The seven-day cancellation period has ended. I understand the deposit is non-refundable. <RequiredMark /></label>}
+            {latePreorder && cancelAttempted && !acceptForfeit && <p role="alert" className="text-sm text-red-600">Please acknowledge this before requesting cancellation.</p>}
+            {cancelError && <p role="alert" className="text-sm text-rose-700">{cancelError}</p>}
+            <button type="submit" disabled={cancelSaving} className="rounded-xl border border-rose-700 px-4 py-2 text-sm font-semibold text-rose-700 disabled:opacity-60">{cancelSaving ? "Sending…" : "Request cancellation"}</button>
+          </form>
+        ) : <p className="mt-3 text-sm">This order can no longer be cancelled online. Please contact us for help.</p>}
+        </div>
+      </details>
       )}
     </main>
   );

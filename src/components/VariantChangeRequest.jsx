@@ -17,9 +17,9 @@ export default function VariantChangeRequest({ item, order, token }) {
       const product = await getCatalogProductBySlug(item.product_slug);
       setOptions(product.variants.filter((variant) =>
         Number(variant.id) !== Number(item.product_variant_id) &&
-        variant.fulfillment_type === order.fulfillment_type &&
+        (order.fulfillment_type === "preorder" ? Number(variant.preorder_enabled) === 1 : Number(variant.stock_quantity) >= Number(item.quantity)) &&
         Number(variant.price) === Number(item.unit_price) &&
-        (variant.fulfillment_type !== "in_stock" || Number(variant.stock_quantity) >= Number(item.quantity)),
+        (order.fulfillment_type !== "in_stock" || Number(variant.stock_quantity) >= Number(item.quantity)),
       ));
     } catch {
       setMessage("Available variants could not be loaded. Please contact us for help.");

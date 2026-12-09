@@ -241,14 +241,14 @@ export const getMyCart = async (token) => {
 
 export const addItemToCart = async (
   token,
-  { productVariantId, quantity = 1 },
+  { productVariantId, quantity = 1, fulfillmentType, expectedInStockQuantity },
 ) => {
   return request("/cart/items", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ productVariantId, quantity }),
+    body: JSON.stringify({ productVariantId, quantity, fulfillmentType, expectedInStockQuantity }),
   });
 };
 

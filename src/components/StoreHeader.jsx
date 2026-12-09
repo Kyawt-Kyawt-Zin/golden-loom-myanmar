@@ -18,7 +18,7 @@ export default function StoreHeader({ cartItemCount = 0, session, theme, onToggl
       <div className="boutique-announcement">Made in Myanmar <span aria-hidden="true">/</span> Delivered in Dubai</div>
       <header className="boutique-header">
         <div className="boutique-header-inner">
-          <NavLink to="/" onClick={closeMenu} className="boutique-wordmark" aria-label="Golden Loom Myanmar home"><img src={goldenLoomEmblem} alt="" /><span><strong>Golden Loom<span className="boutique-wordmark-dot">.</span></strong><small>MYANMAR</small></span></NavLink>
+          <NavLink to="/" onClick={closeMenu} className="boutique-wordmark" aria-label="Golden Loom Myanmar home"><img src={goldenLoomEmblem} alt="" /><span className="boutique-brand-name"><span>Golden Loom</span><span>Myanmar</span></span></NavLink>
           <nav className="boutique-desktop-nav" aria-label="Main navigation">{navigationLinks.map(link => <NavLink key={link.to} to={link.to} className={navigationClass}>{link.label}</NavLink>)}</nav>
           <div className="boutique-header-actions">
             <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} />

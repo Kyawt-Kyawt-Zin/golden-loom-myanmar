@@ -90,7 +90,7 @@ function App() {
             path="/shop/:slug"
             element={
               <ProductDetailPage
-                key={session?.user?.id ?? "guest"}
+                key={`${session?.user?.id ?? "guest"}:${pathname}`}
                 onCartChanged={handleCartChanged}
                 session={session}
               />
@@ -133,7 +133,7 @@ function App() {
             path="/checkout"
             element={
               <CheckoutPage
-                key={session?.user?.id ?? "guest"}
+                key={`${session?.user?.id ?? "guest"}:${pathname}`}
                 onCartChanged={handleCartChanged}
                 session={session}
               />

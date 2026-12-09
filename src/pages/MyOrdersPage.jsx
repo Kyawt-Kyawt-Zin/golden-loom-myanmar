@@ -266,11 +266,7 @@ export default function MyOrdersPage({ session }) {
                     View order
                     <ArrowRight size={16} />
                   </Link>
-                  {['pending', 'confirmed'].includes(order.status) && (
-                    <Link className="ml-4 mt-2 inline-flex text-sm font-semibold text-[var(--danger)] hover:underline" to={`/account/orders/${order.id}#cancellation`}>
-                      Request cancellation
-                    </Link>
-                  )}
+
                 </div>
               </div>
             </article>
