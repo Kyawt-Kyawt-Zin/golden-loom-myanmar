@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { getMyCart } from "./services/api.js";
 import StoreFooter from "./components/StoreFooter.jsx";
 import StoreHeader from "./components/StoreHeader.jsx";
@@ -38,6 +38,8 @@ function AboutPage() {
 }
 
 function App() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, [pathname]);
   const { theme, toggleTheme } = useTheme();
   const { session, startSession, endSession } = useCustomerSession();
   const [cartItemCount, setCartItemCount] = useState(0);

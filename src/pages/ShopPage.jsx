@@ -117,7 +117,7 @@ export default function ShopPage() {
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
       <section>
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div className="boutique-shop-header flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="text-sm font-bold tracking-[0.16em] text-[var(--accent)]">
               SWEATER COLLECTION
@@ -128,13 +128,13 @@ export default function ShopPage() {
             </h1>
 
             <p className="mt-3 leading-7 text-[var(--text-muted)]">
-              Explore active Golden Loom Myanmar styles available for Dubai
+              Discover Myanmar-made knits available for Dubai
               delivery or preorder from Myanmar.
             </p>
           </div>
 
           {pagination && (
-            <p className="rounded-full bg-[var(--accent-soft)] px-4 py-2 text-sm font-semibold text-[var(--brand)]">
+            <p className="boutique-shop-count">
               {pagination.total} {pagination.total === 1 ? "style" : "styles"}{" "}
               available
             </p>
@@ -263,13 +263,13 @@ export default function ShopPage() {
           </div>
         ) : (
           <>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((product) => {
                 const imageUrl = getCatalogImageUrl(product.primary_image_path);
 
                 return (
                   <article
-                    className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
+                    className="boutique-catalog-card"
                     key={product.id}
                   >
                     <div className="relative aspect-[4/3] bg-[var(--surface-muted)]">
