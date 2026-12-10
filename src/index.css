@@ -143,19 +143,18 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
 .boutique-section-heading .boutique-eyebrow { margin-bottom: 12px; }
 .boutique-section-heading h2 { font-family: Georgia, serif; font-size: clamp(29px, 3vw, 42px); line-height: 1.2; font-weight: 400; color: var(--brand); }
 .boutique-section-heading > a { flex-shrink: 0; margin-bottom: 4px; }
-.boutique-product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-.boutique-product { min-width: 0; }
-.boutique-product-image { position: relative; aspect-ratio: 4 / 5; background: var(--surface-muted); overflow: hidden; }
-.boutique-product-image img { transition: transform 450ms; }
-.boutique-product:hover .boutique-product-image img { transform: scale(1.035); }
+.boutique-product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 24px; }
+.boutique-product { display: flex; flex-direction: column; min-width: 0; }
+.boutique-product-image { position: relative; flex: none; aspect-ratio: 4 / 5; overflow: hidden; }
+.boutique-product-image img { object-fit: cover; object-position: center top; }
 .boutique-product-image-link { position: absolute; bottom: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px; color: #183e31; background: #fffefa; border-radius: 50%; box-shadow: 0 2px 9px #0000000a; }
 .boutique-product-image-link:hover { background: #eee7d7; }
 .boutique-product-badge { position: absolute; z-index: 1; top: 13px; left: 13px; background: var(--surface); color: var(--brand); padding: 7px 10px; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
 .boutique-product-category { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); margin-top: 18px; }
 .boutique-product h3 { font-family: Georgia, serif; font-size: 20px; line-height: 1.35; font-weight: 400; color: var(--brand); margin-top: 7px; }
 .boutique-product h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.boutique-product-price { color: var(--text-muted); margin-top: 8px; font-size: 12px; }
-.boutique-image-empty { display: grid; place-items: center; height: 100%; color: var(--text-muted); font-size: 12px; }
+.boutique-product-price { color: var(--text-muted); margin-top: auto; padding-top: 8px; font-size: 12px; }
+.boutique-image-empty { display: grid; place-items: center; height: 100%; background: var(--surface-muted); color: var(--text-muted); font-size: 12px; }
 .boutique-load-error { color: var(--text-muted); padding: 40px 0; font-size: 14px; }
 .boutique-load-error button { text-decoration: underline; color: var(--brand); }
 .boutique-story { max-width: 1440px; margin: 85px auto 0; padding: 70px 4%; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 12%; border-top: 1px solid var(--border); }
@@ -187,11 +186,10 @@ main button[class*="bg-[var(--brand)]"], main a[class*="bg-[var(--brand)]"] { co
 main:not(.boutique-home) section.rounded-3xl, main:not(.boutique-home) section.rounded-2xl, main:not(.boutique-home) section.rounded-\[2rem\] { border-radius: 8px; box-shadow: none; }
 .boutique-shop-header { padding-bottom: 10px; }
 .boutique-shop-count { font-size: 11px; color: var(--text-muted); letter-spacing: .06em; }
-.boutique-catalog-card { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
-.boutique-catalog-card > div:first-child { aspect-ratio: 4 / 5; border-radius: 0; }
-.boutique-catalog-card > div:last-child { padding: 20px 0; }
+.boutique-catalog-card { display: flex; flex-direction: column; min-width: 0; }
+.boutique-catalog-content { display: flex; flex: 1; flex-direction: column; padding: 20px 0; }
 .boutique-catalog-card h2 { font-family: Georgia, serif; font-weight: 400; font-size: 25px; }
-.boutique-catalog-card > div:last-child > p { min-height: auto; }
+.boutique-catalog-content > p { flex-grow: 1; }
 .boutique-catalog-card > div:last-child > a { width: auto; border: none; border-bottom: 1px solid var(--brand); border-radius: 0; padding: 9px 0; margin-top: 14px; font-size: 12px; }
 .boutique-catalog-card > div:last-child > a:hover { background: transparent; color: var(--accent); }
 .boutique-catalog-card > div:last-child > div:first-child > span { background: transparent; padding: 0; color: var(--text-muted); font-weight: 400; }

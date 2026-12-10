@@ -2,7 +2,7 @@ import YarnLoader from "./YarnLoader.jsx";
 import { useState } from "react";
 import { ImageIcon, RefreshCw } from "lucide-react";
 
-function ImageContent({ src, alt, className, imageClassName, loading, retry = true }) {
+function ImageContent({ src, alt, className, imageClassName = "", loading, retry = true }) {
   const [status, setStatus] = useState(src ? "loading" : "error");
   const [attempt, setAttempt] = useState(0);
   return <span className={`relative block overflow-hidden ${className}`}>

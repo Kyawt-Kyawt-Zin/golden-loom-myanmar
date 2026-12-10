@@ -263,7 +263,7 @@ export default function ShopPage() {
           </div>
         ) : (
           <>
-            <div className="mt-10 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid auto-rows-fr gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((product) => {
                 const imageUrl = getCatalogImageUrl(product.primary_image_path);
 
@@ -272,7 +272,7 @@ export default function ShopPage() {
                     className="boutique-catalog-card"
                     key={product.id}
                   >
-                    <div className="relative aspect-[4/3] bg-[var(--surface-muted)]">
+                    <div className="boutique-product-image">
                       {Number(product.is_new) === 1 && (
                         <span
                           className="absolute left-1 top-3 z-10 inline-flex items-center gap-1 rounded-full border border-black bg-black px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white"
@@ -282,15 +282,15 @@ export default function ShopPage() {
                         </span>
                       )}
                       {imageUrl ? (
-                        <LoadableImage alt={product.name} className="h-full w-full" imageClassName="object-cover" loading="lazy" src={imageUrl} />
+                        <LoadableImage alt={product.name} className="h-full w-full" loading="lazy" src={imageUrl} />
                       ) : (
-                        <div className="flex h-full items-center justify-center text-sm font-medium text-[var(--text-muted)]">
+                        <div className="boutique-image-empty">
                           Image coming soon
                         </div>
                       )}
                     </div>
 
-                    <div className="p-5">
+                    <div className="boutique-catalog-content">
                       <div className="flex items-start justify-between gap-3">
                         <p className="text-sm font-bold text-[var(--accent)]">
                           {product.category_name}
@@ -304,7 +304,7 @@ export default function ShopPage() {
                         {product.name}
                       </h2>
 
-                      <p className="mt-2 min-h-14 text-sm leading-6 text-[var(--text-muted)]">
+                      <p className="mt-2 text-sm leading-6 text-[var(--text-muted)]">
                         {product.description ||
                           "A Golden Loom Myanmar sweater."}
                       </p>

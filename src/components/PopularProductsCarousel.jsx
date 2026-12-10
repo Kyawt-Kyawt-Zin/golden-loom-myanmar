@@ -38,7 +38,7 @@ export default function PopularProductsCarousel({ type = "popular" }) {
             <article className="boutique-product" key={product.id}>
               <div className="boutique-product-image">
                 {isNew && <span className="boutique-product-badge">Just arrived</span>}
-                {product.primary_image_path ? <LoadableImage src={getCatalogImageUrl(product.primary_image_path)} alt={product.name} className="h-full w-full" imageClassName="object-cover" loading="lazy" /> : <div className="boutique-image-empty">Image coming soon</div>}
+                {product.primary_image_path ? <LoadableImage src={getCatalogImageUrl(product.primary_image_path)} alt={product.name} className="h-full w-full" loading="lazy" /> : <div className="boutique-image-empty">Image coming soon</div>}
                 <Link to={`/shop/${product.slug}`} className="boutique-product-image-link" aria-label={`Explore ${product.name}`}><ArrowUpRight size={22} aria-hidden="true" /></Link>
               </div>
               <p className="boutique-product-category">{product.category_name}</p>

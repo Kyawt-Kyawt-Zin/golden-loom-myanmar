@@ -2,8 +2,6 @@
 .product-detail-layout { align-items: start; }
 .product-detail-image { height: min(66svh, 660px); min-height: 260px; border-radius: 0; background: transparent; }
 .product-detail-image img { object-fit: contain; }
-.boutique-product-image, .boutique-catalog-card > div:first-child { aspect-ratio: 1; }
-.boutique-product-image img, .boutique-catalog-card > div:first-child img { object-fit: contain; }
 .product-purchase-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 17px; margin-top: 24px; }
 .product-quantity-control { display: inline-flex; align-items: center; border: 1px solid var(--border); background: var(--surface); border-radius: 5px; }
 .product-quantity-control button { display: grid; place-items: center; height: 47px; width: 39px; color: var(--brand); }
