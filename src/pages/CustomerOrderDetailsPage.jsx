@@ -272,9 +272,24 @@ export default function CustomerOrderDetailPage({ session }) {
 
           <div className="mt-5 space-y-2 text-sm text-[var(--text-muted)]">
             <p>{formatLabel(order.delivery_method)}</p>
-            <p>{order.delivery_zone_name || "Pickup"}</p>
+            {order.delivery_zone_name && <p>{order.delivery_zone_name}</p>}
             {order.delivery_method === "pickup" && <p><Link className="font-semibold text-[var(--brand)] underline" to="/contact">Pickup location and contact</Link></p>}
             {order.delivery_address && <p>{order.delivery_address}</p>}
+            {order.delivery_method !== "pickup" && order.status === "confirmed" && !order.delivery_scheduled_at && (
+              <p>We’ll email your expected delivery date and time once it’s scheduled.</p>
+            )}
+            {order.delivery_method !== "pickup" && order.delivery_scheduled_at &&
+              ["confirmed", "processing", "ready_for_delivery", "out_for_delivery"].includes(order.status) && (
+                <div className="mt-3 border-t border-[var(--border)] pt-3">
+                  <p className="font-semibold text-[var(--brand)]">Expected delivery</p>
+                  <p><time dateTime={order.delivery_scheduled_at}>{new Intl.DateTimeFormat("en-AE", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: "Asia/Dubai",
+                  }).format(new Date(order.delivery_scheduled_at))} Dubai time</time></p>
+                  <p className="mt-1 text-sm">Timing is an estimate. We’ll email you if we reschedule.</p>
+                </div>
+              )}
             {order.pickup_time_slot && <p>{order.pickup_time_slot}</p>}
             {order.delivery_method === "pickup" && order.pickup_window && !["picked_up", "delivered", "cancelled"].includes(order.status) && <p>Suggested pickup deadline: {order.pickup_window.maxDate} (Dubai time).</p>}
             {order.delivery_method === "pickup" && !order.pickup_window && !order.pickup_time_slot && (
