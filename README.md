@@ -1,16 +1,26 @@
-# React + Vite
+# Golden Loom Myanmar
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A full-stack e-commerce web application for Golden Loom Myanmar.
 
-Currently, two official plugins are available:
+## Tech stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React.js
+- Node.js
+- Express.js
+- MySQL
+- HTML, CSS and JavaScript
+- REST APIs
 
-## React Compiler
+## About the project
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Golden Loom Myanmar is an online store project that brings together a
+React front end with a Node.js and Express back end and a MySQL database.
+It also has a separate admin dashboard and backend API documentation:
 
-## Expanding the ESLint configuration
+- Admin dashboard: https://github.com/Kyawt-Kyawt-Zin/glm-admin-dashboard
+- Backend API & docs: https://github.com/Kyawt-Kyawt-Zin/glm-backend-doc
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Author
+
+Kyawt Kyawt Zin — Junior Full-Stack Web Developer based in Dubai, UAE.
+LinkedIn: https://www.linkedin.com/in/kyawt-kyawt-zin-920b92213/
